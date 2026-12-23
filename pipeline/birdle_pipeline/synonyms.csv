@@ -1,0 +1,10 @@
+bbs_name,avonet_name,kind,note
+Ramosomyia violiceps,Leucolia violiceps,synonym,Violet-crowned Hummingbird moved to Ramosomyia
+Anarhynchus wilsonia,Charadrius wilsonia,synonym,Wilson's Plover moved from Charadrius to Anarhynchus
+Anarhynchus montanus,Charadrius montanus,synonym,Mountain Plover moved from Charadrius to Anarhynchus
+Anarhynchus nivosus,Charadrius nivosus,synonym,Snowy Plover moved from Charadrius to Anarhynchus
+Botaurus exilis,Ixobrychus exilis,synonym,Least Bittern moved from Ixobrychus to Botaurus
+Ardea ibis,Bubulcus ibis,split,Western Cattle-Egret; AVONET measured Cattle Egret before the western and eastern species were split
+Accipiter atricapillus,Accipiter gentilis,split,American Goshawk; AVONET measured Northern Goshawk before the American and Eurasian species were split
+Tyto furcata,Tyto alba,split,American Barn Owl; AVONET measured Barn Owl before it was split
+Sturnella lilianae,Sturnella magna,split,Chihuahuan Meadowlark; AVONET measured Eastern Meadowlark before Chihuahuan was split from it

@@ -1,0 +1,21 @@
+Seq,AOU,English_Common_Name,French_Common_Name,Order,Family,Genus,Species
+9,01690,Snow Goose,Oie des neiges,Anseriformes,Anatidae,Anser,caerulescens
+10,01691,(Blue Goose) Snow Goose,Oie des neiges (forme bleue),Anseriformes,Anatidae,Anser,caerulescens (blue form)
+20,01810,Trumpeter Swan,Cygne trompette,Anseriformes,Anatidae,Cygnus,buccinator
+33,01320,Mallard,Canard colvert,Anseriformes,Anatidae,Anas,platyrhynchos
+37,01326,hybrid Mallard x Black / Mexican / Mottled Duck,hybride Canard colvert x noir / Mexique / brun,Anseriformes,Anatidae,Anas,platyrhynchos x rubripes / diazi / fulvigula
+52,01550,Harlequin Duck,Arlequin plongeur,Anseriformes,Anatidae,Histrionicus,histrionicus
+129,03152,African Collared-Dove (a.k.a. Ringed Turtle-Dove),Tourterelle rieuse,Columbiformes,Columbidae,Streptopelia,roseogrisea
+220,04330,Rufous Hummingbird,Colibri roux,Apodiformes,Trochilidae,Selasphorus,rufus
+222,04335,unid. Rufous Hummingbird / Allen's Hummingbird,unid Colibri roux / Colibri d'Allen,Apodiformes,Trochilidae,Selasphorus,rufus / sasin
+223,04402,unid. hummingbird,unid Colibri sp.,Apodiformes,Trochilidae,Trochilid,sp.
+509,01910,Least Bittern,Petit Blongios,Pelecaniformes,Ardeidae,Botaurus,exilis
+579,03650,American Barn Owl,Effraie d’Amérique,Strigiformes,Tytonidae,Tyto,furcata
+1147,05670,(Slate-colored Junco) Dark-eyed Junco,Junco ardoisé (groupe hyemalis),Passeriformes,Passerellidae,Junco,hyemalis hyemalis
+1148,05671,(Oregon Junco) Dark-eyed Junco,Junco ardoisé (groupe oreganus),Passeriformes,Passerellidae,Junco,hyemalis oreganus
+1152,05677,(unid. race) Dark-eyed Junco,Junco ardoisé (groupe non identifié),Passeriformes,Passerellidae,Junco,hyemalis
+1197,05009,Chihuahuan Meadowlark,Sturnelle de Lilian,Passeriformes,Icteridae,Sturnella,lilianae
+1200,05012,unid. Meadowlark,unid Sturnelle,Passeriformes,Icteridae,Sturnella,sp.
+1244,06412,Brewster's Warbler (Golden-winged x Blue-winged),Paruline de Brewster,Passeriformes,Parulidae,Vermivora,cyanoptera x chrysoptera
+1319,05930,Northern Cardinal,Cardinal rouge,Passeriformes,Cardinalidae,Cardinalis,cardinalis
+1321,05935,unid. Northern Cardinal / Pyrrhuloxia,unid Cardinal rouge / Cardinal pyrrhuloxia,Passeriformes,Cardinalidae,Cardinalis,cardinalis / sinuatus
