@@ -8,10 +8,10 @@ Decisions so far: North American birds first. Python for the pipeline, TypeScrip
 ## Week 1: data and rules
 - [x] Game rules library with tests (`core/`)
 - [x] Seed list of 50 birds
-- [ ] Licence review of every candidate data source, written up in `docs/data-sources.md` (taxonomy, traits, ranges, photos, audio). No source is used before its terms are recorded
-- [ ] Pipeline skeleton in `pipeline/`: fetch, validate, join, export, with schema tests
-- [ ] Taxonomy and measured traits for all North American species
-- [ ] Colour, habitat and diet fields derived from sourced data, replacing the hand-entered seed
+- [x] Licence review of every candidate data source, written up in `docs/data-sources.md` (taxonomy, traits, ranges, photos, audio). No source is used before its terms are recorded. xeno-canto is still unreviewed, see NEEDS-PAUL
+- [x] Pipeline skeleton in `pipeline/`: fetch, validate, join, export, with schema tests
+- [x] Taxonomy and measured traits for all North American species (677 species that breed in the US and Canada; winter-only visitors and most seabirds are not on the source list, see NEEDS-PAUL)
+- [ ] Colour, habitat and diet fields derived from sourced data, replacing the hand-entered seed. Includes moving the size clue from length to body mass, since no open source has body length
 - [ ] Difficulty tiers (backyard, regional, expert) from observation frequency
 - [ ] Command-line game that plays against the real dataset
 
@@ -19,6 +19,7 @@ Decisions so far: North American birds first. Python for the pipeline, TypeScrip
 - [ ] Vite, React and TypeScript app in `web/` using `core/`
 - [ ] Daily puzzle: search box, five-tile feedback rows, win and loss states
 - [ ] Photo reveal and song clue, with attribution shown for every asset
+- [ ] Credits page built from `data/birds.meta.json` (CC BY requires the AVONET credit to be visible to players)
 - [ ] Share grid, streaks and stats stored on the device
 - [ ] Deploy preview and end-to-end tests in CI
 

@@ -18,7 +18,7 @@ Birdle may be public and might one day earn money, so a source must allow **redi
 | EltonTraits 1.0 | diet, foraging | CC BY 4.0 (archive-wide statement) | Approved with a caveat, not used yet |
 | HBW illustration colours (Han et al.) | plumage colour | CC0 1.0 | Candidate, has a caveat, not used yet |
 | Dale et al. 2015 plumage scores | plumage colour, passerines | CC0 1.0 | Candidate, not used yet |
-| Senior et al. colour data (Zenodo) | plumage colour | CC BY 4.0 | Candidate, contents not checked |
+| Senior et al. colour data (Zenodo) | plumage colour, passerines | CC BY 4.0 | Candidate, covers under half our species |
 | Wikimedia Commons | photos, audio | per file | Usable file by file, terms only partly read |
 | iNaturalist | photos, audio, counts | per item, default CC BY-NC | Only CC0, CC BY and CC BY-SA items |
 | xeno-canto | audio | per recording | **Not reviewed**: terms pages blocked automated reading |
@@ -55,7 +55,7 @@ Birdle may be public and might one day earn money, so a source must allow **redi
 
 ### Attribution shown to players
 
-`data/birds.meta.json` carries both citations and licences. The web app must show a credits page built from it. That is a Week 2 task and is noted in the roadmap item for the app.
+`data/birds.meta.json` carries both citations and licences. The web app must show a credits page built from it. That is a Week 2 task, listed in the roadmap.
 
 ## Approved, not used yet
 
@@ -88,9 +88,11 @@ Birdle may be public and might one day earn money, so a source must allow **redi
 
 None is in use. Colour is the one clue with no ready-made open source, so these need a closer look.
 
-- **HBW illustration colours**, Han, Huang and Liu, Dryad https://doi.org/10.5061/dryad.70rxwdc6s. Proportions of 24 colour clusters for 18,757 illustrations of 10,290 species, with sex and morph. Registered as CC0 1.0 (DataCite). Caveat: the numbers were measured from Birds of the World illustrations, whose copyright Cornell Lab and Lynx manage, and the page points users to Cornell's usage guidelines. The data hold no images, only colour proportions. Dryad downloads need a login, so fetching it needs Paul. See NEEDS-PAUL.
+- **HBW illustration colours**, Han, Huang and Liu, Dryad https://doi.org/10.5061/dryad.70rxwdc6s. Proportions of 24 colour clusters for 18,757 illustrations of 10,290 species, with sex and morph. Registered as CC0 1.0 (DataCite). Caveat: the numbers were measured from Birds of the World illustrations, whose copyright Cornell Lab and Lynx manage, and the page points users to Cornell's usage guidelines. The data hold no images, only colour proportions. The Dryad page says downloads need a login, and Dryad refused the pipeline's automated requests, so fetching it needs Paul. See NEEDS-PAUL.
 - **Dale et al. 2015 plumage scores**, Dryad https://doi.org/10.5061/dryad.1rp0s. About 6,000 passerines, both sexes. Registered as CC0 1.0. Passerines only, and scores rather than named colours. Same login need.
-- **Senior et al. 2023**, Zenodo https://doi.org/10.5281/zenodo.6577805. CC BY 4.0. Has an 11 MB `colour_raw.csv`. Contents not inspected yet.
+- **Senior et al. 2023**, Zenodo https://doi.org/10.5281/zenodo.6577805. CC BY 4.0, no login. Inspected on 2026-12-23: `colour_raw.csv` holds red, green and blue values for six plumage patches (crown, forehead, nape, throat, upper and lower breast) for each sex. It is the Dale et al. passerine data in long form, so it covers perching birds only: about 300 of our 677 species. It has no back, wing, belly or tail patches.
+
+**Where this leaves colour:** only the HBW dataset covers all our species. For passerines alone the Zenodo file would do, but one clue built from two different methods would be uneven. Decision deferred to the next session and to Paul's answer in NEEDS-PAUL.
 
 ## Photos and audio
 

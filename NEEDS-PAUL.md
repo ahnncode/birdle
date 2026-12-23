@@ -6,3 +6,10 @@ Open questions that block work. Answer here or in chat.
 - [ ] **Realtime backend for live races and friend groups:** this needs a hosted service with an account in your name. Candidates will be compared in `docs/` before week 4.
 - [ ] **Name:** "Birdle" is used by several existing games. Pick a public name before launch.
 - [ ] **Visibility:** the repo is public already. Say so if you would rather develop in private.
+
+Added 2026-12-23:
+
+- [ ] **Song source (xeno-canto):** its terms, API and credits pages block automated reading, so I could not review it and will not use it. Please read https://xeno-canto.org/about/terms (or wherever the site states its terms) and tell me: which licences recordings carry, and whether the API needs a key. If it does, the key is yours to create. Until then the song clue (Week 2) is blocked; photos are not.
+- [ ] **Plumage colour data:** the only open dataset covering all 677 species is on Dryad (https://doi.org/10.5061/dryad.70rxwdc6s, CC0). Two things need you. (1) Dryad would not let me download it; if you download `Data_S1.zip` and attach it or put it in `pipeline/.cache/raw/`, I can use it. (2) Its numbers were measured from Birds of the World illustrations, and the page points to Cornell's usage guidelines. The data contain no images, and the registered licence is CC0, but say if you would rather avoid it. The fallback is an open passerine-only file, leaving about 370 species without a colour clue or with hand-entered colours.
+- [ ] **Which birds are in the game:** the dataset is the 677 species that breed in the US and Canada (the Breeding Bird Survey list). Birds that only winter here, most seabirds and rare visitors are missing, because the full AOS checklist has no licence. Is that scope right for you? If you want the rest, the route is asking AOS for permission, which is yours to do.
+- [ ] **Size clue:** no open source has body length, so I plan to grade size on body mass ("heavier / lighter") in the next session. Say so if you would rather keep length; it would mean hand-entering 677 values.
