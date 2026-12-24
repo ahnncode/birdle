@@ -5,9 +5,11 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "report": "tsx core/report.ts"
+    "report": "tsx core/report.ts",
+    "play": "tsx cli/main.ts"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",
     "vitest": "^2.1.0"
