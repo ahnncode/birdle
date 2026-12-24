@@ -4,7 +4,7 @@ A daily bird-guessing game that teaches you the birds as you play.
 
 You get six guesses to name the bird of the day. Each guess is graded on five clues: family, size, bill length, habitat and diet. Birds you miss come back later until you know them.
 
-**Status:** early. The game rules are a tested library, a data pipeline builds a 677-species dataset from open data, and the game is playable in a terminal. There is no web app yet. See [ROADMAP.md](ROADMAP.md).
+**Status:** early. The game rules are a tested library, a data pipeline builds a 677-species dataset from open data, and the daily puzzle is playable in a terminal and in a web app that runs locally. It is not deployed yet, and has no photos, songs or saved progress. See [ROADMAP.md](ROADMAP.md).
 
 ## What is here
 
@@ -12,6 +12,7 @@ You get six guesses to name the bird of the day. Each guess is graded on five cl
 |---|---|
 | `core/` | Game rules in TypeScript: grading a guess, filtering candidates, scoring guesses by expected information, a greedy solver, the daily pick. `core/src/dataset.ts` turns the dataset into game birds and names the habitat and diet categories in plain words |
 | `cli/` | The game in a terminal, built on `core/` |
+| `web/` | The web app: Vite, React and TypeScript, built on `core/` |
 | `data/birds.json` | 677 North American breeding birds with taxonomy, measured traits and a difficulty tier, built by the pipeline. `data/birds.meta.json` holds the sources and licences |
 | `pipeline/` | Python data pipeline: fetch, parse, join, tier, validate, export. See [pipeline/README.md](pipeline/README.md) |
 | `docs/data-sources.md` | Licence review of every data, photo and audio source considered |
@@ -20,8 +21,10 @@ You get six guesses to name the bird of the day. Each guess is graded on five cl
 
 ```
 npm install
-npm test          # rules, solvability and command-line game tests
+npm test          # rules, solvability, terminal game and web app tests
 npm run play      # play today's bird in the terminal (-- --help for options)
+npm run dev       # the web app at http://localhost:5173
+npm run build     # production build in web/dist
 npm run report    # best opening guesses and par distribution
 
 pip install -r pipeline/requirements.txt

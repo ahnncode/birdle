@@ -17,10 +17,10 @@ Decisions so far: North American birds first. Five clues: family, size (body mas
 - [x] Command-line game that plays against the real dataset (`npm run play`)
 
 ## Week 2: the web app
-- [ ] Vite, React and TypeScript app in `web/` using `core/`
-- [ ] Daily puzzle: search box, five-tile feedback rows, win and loss states
+- [x] Vite, React and TypeScript app in `web/` using `core/`
+- [x] Daily puzzle: search box, five-tile feedback rows, win and loss states
 - [ ] Photo reveal and song clue, with attribution shown for every asset
-- [ ] Credits page built from `data/birds.meta.json` (CC BY requires the AVONET credit to be visible to players)
+- [ ] Credits page built from `data/birds.meta.json` (CC BY requires the AVONET credit to be visible to players). A footer with the credits is in place; the page itself is still to do
 - [ ] Share grid, streaks and stats stored on the device
 - [ ] Deploy preview and end-to-end tests in CI
 

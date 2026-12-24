@@ -15,8 +15,16 @@ Learned:
 - Route share measures roadside detectability in the breeding season, not familiarity. Barred Owl and Dickcissel are "backyard"; 58 species were recorded on no route. Good enough to keep rarities out of the daily draw, not good enough to call a bird common.
 - Mass thresholds have to be ratios. Green is within a factor of 1.25, yellow within 2.
 
+- The web app, `web/`: today's puzzle with a search box, five clue tiles per guess, and win and loss screens that name the bird and explain its habitat and diet. `npm run dev` runs it. The search box works by keyboard, tiles say their result in words and a mark as well as colour, and each guess is announced to screen readers. Checked in a real browser at desktop and phone widths, light and dark. 13 tests drive it through typing and clicking. CI builds it.
+- Name search and the wording of each clue moved into `core/`, so the terminal game and the web app say the same thing. Search ranks whole words first ("crow" offers the two crows before the fourteen crowned birds) and accepts "amer rob".
+
+Also learned:
+- The app's JavaScript is 436 kB (92 kB gzipped), most of it `birds.json` with fields the game does not use yet. Trimming the dataset for the browser belongs to the Week 5 performance budget.
+- The web app does not save today's guesses: a refresh starts the day again. That comes with streaks and stats.
+
 Next:
-- Week 2: the Vite and React app in `web/`, starting with the daily puzzle. The terminal game's text for each tile is the model for the tile labels.
+- Photo reveal. Photos have to be cleared file by file (Wikimedia Commons, CC0, CC BY or CC BY-SA only), with the attribution stored next to each one. Song stays blocked on the xeno-canto question.
+- Credits page, then share grid, streaks and stats saved on the device.
 - Colour, once Paul answers.
 
 ## 2026-12-23 (session 2)
