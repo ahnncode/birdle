@@ -6,7 +6,10 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "report": "tsx core/report.ts",
-    "play": "tsx cli/main.ts"
+    "play": "tsx cli/main.ts",
+    "dev": "vite --config web/vite.config.ts",
+    "build": "vite build --config web/vite.config.ts",
+    "preview": "vite preview --config web/vite.config.ts"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",

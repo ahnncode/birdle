@@ -10,12 +10,15 @@ export function normalise(name: string): string {
     .trim();
 }
 
-/** 0 = the exact name, 1 = the query is whole words of the name, 2 = it starts a word, 3 = it is inside a word, -1 = no fit. */
+/** 0 = the exact name, 1 = the query is whole words of the name, 2 = its words start words of the name, 3 = it is inside a word, -1 = no fit. */
 function rank(q: string, query: string, b: Bird): number {
   const name = normalise(b.common);
   if (name === q || b.scientific.toLowerCase() === query.trim().toLowerCase()) return 0;
   if (` ${name} `.includes(` ${q} `)) return 1;
   if (` ${name}`.includes(` ${q}`)) return 2;
+  // "amer rob" for American Robin: every typed word starts a different word of the name.
+  const words = name.split(" ");
+  if (q.split(" ").every((part) => { const i = words.findIndex((w) => w.startsWith(part)); if (i >= 0) words.splice(i, 1); return i >= 0; })) return 2;
   return name.includes(q) ? 3 : -1;
 }
 

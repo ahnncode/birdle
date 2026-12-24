@@ -1,0 +1,363 @@
+:root {
+  --bg: #f7f4ec;
+  --surface: #fffdf8;
+  --ink: #23291f;
+  --muted: #5b6355;
+  --line: #d9d3c3;
+  --accent: #2d5f3f;
+  --exact-bg: #2d6e47;
+  --exact-ink: #ffffff;
+  --close-bg: #f0c541;
+  --close-ink: #2b2200;
+  --miss-bg: #e7e2d5;
+  --miss-ink: #2f342b;
+  --focus: #1c5fd1;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171a15;
+    --surface: #20241d;
+    --ink: #ecebe4;
+    --muted: #a9b0a2;
+    --line: #3a4035;
+    --accent: #8fcfa4;
+    --exact-bg: #2f7a4e;
+    --exact-ink: #ffffff;
+    --close-bg: #e3b93a;
+    --close-ink: #241c00;
+    --miss-bg: #343a30;
+    --miss-ink: #e6e5de;
+    --focus: #8ab4ff;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.page {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 1.25rem;
+}
+
+h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 2.4rem;
+  letter-spacing: 0.01em;
+  margin: 0;
+  color: var(--accent);
+}
+
+header p {
+  margin: 0.1rem 0 0;
+  color: var(--muted);
+}
+
+a {
+  color: var(--accent);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+details {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  padding: 0.5rem 0.85rem;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 1.75rem;
+}
+
+.help dl,
+.result dl {
+  margin: 0.5rem 0 0.25rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.help dl > div,
+.result dl > div {
+  display: contents;
+}
+
+.help dl,
+.result dl {
+  grid-template-columns: max-content 1fr;
+  column-gap: 0.9rem;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+}
+
+.chip {
+  display: inline-block;
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.search {
+  position: relative;
+  margin-top: 1.25rem;
+}
+
+.search label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.search input {
+  width: 100%;
+  font: inherit;
+  font-size: 1.1rem;
+  padding: 0.7rem 0.85rem;
+  border: 2px solid var(--muted);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.search ul {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+}
+
+.search li {
+  padding: 0.6rem 0.65rem;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.search li i {
+  color: var(--muted);
+  font-size: 0.9rem;
+  margin-left: 0.35rem;
+}
+
+.search li[aria-selected="true"] {
+  background: var(--exact-bg);
+  color: var(--exact-ink);
+}
+
+.search li[aria-selected="true"] i {
+  color: inherit;
+}
+
+.search li.empty {
+  cursor: default;
+  color: var(--muted);
+}
+
+.count {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.guesses {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: flex;
+  /* Newest guess first, so it appears right under the search box. */
+  flex-direction: column-reverse;
+  gap: 1rem;
+}
+
+.guess h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.1rem;
+}
+
+.guess .n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  border: 1px solid var(--muted);
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin-right: 0.2rem;
+}
+
+.tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.6rem, 1fr));
+  gap: 0.4rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 0.45rem;
+  min-height: 5rem;
+}
+
+.exact {
+  background: var(--exact-bg);
+  color: var(--exact-ink);
+}
+
+.close {
+  background: var(--close-bg);
+  color: var(--close-ink);
+}
+
+.miss {
+  background: var(--miss-bg);
+  color: var(--miss-ink);
+}
+
+.tile .clue {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tile .mark {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.tile .value {
+  font-weight: 600;
+}
+
+.tile .hint {
+  font-size: 0.85rem;
+}
+
+.result {
+  margin-top: 1.25rem;
+  padding: 1rem 1.1rem;
+  border: 2px solid var(--accent);
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.result h2 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.5rem;
+}
+
+.result .par {
+  margin: 0.1rem 0 0;
+  color: var(--muted);
+}
+
+.result .answer {
+  font-size: 1.15rem;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.result .about {
+  display: block;
+  color: var(--muted);
+}
+
+.result .grid {
+  margin: 0.9rem 0 0;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-family: inherit;
+}
+
+footer {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+footer ul {
+  padding-left: 1.1rem;
+  margin: 0.4rem 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 34rem) {
+  /* Five tiles do not fit across a phone: the family tile takes a row, the other four pair up. */
+  .tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tile {
+    min-height: 0;
+  }
+
+  .tile:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .guess:last-child {
+    animation: arrive 0.25s ease-out;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+}
