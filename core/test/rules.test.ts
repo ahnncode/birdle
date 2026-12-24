@@ -1,75 +1,152 @@
 import { describe, expect, it } from "vitest";
-import birdsJson from "../../data/seed/birds.json";
-import { Bird, MAX_GUESSES, bestGuess, compare, dailyBird, expectedBits, par, patternKey, remaining, shareGrid } from "../src/index";
+import { Bird, MAX_GUESSES, Solver, bestGuess, compare, dailyBird, expectedBits, par, patternKey, remaining, shareGrid, splitBits, tiles } from "../src/index";
+import { birds, inTiers } from "../src/dataset";
 
-const birds = birdsJson as Bird[];
-const get = (id: string) => birds.find((b) => b.id === id)!;
+const get = (common: string) => {
+  const b = birds.find((x) => x.common === common);
+  if (!b) throw new Error(`no bird called ${common}`);
+  return b;
+};
 
-describe("seed data", () => {
-  it("has unique ids and names", () => {
-    expect(new Set(birds.map((b) => b.id)).size).toBe(birds.length);
-    expect(new Set(birds.map((b) => b.common)).size).toBe(birds.length);
-  });
-  it("has plausible fields", () => {
-    for (const b of birds) {
-      expect(b.scientific).toMatch(/^[A-Z][a-z]+ [a-z]+$/);
-      expect(b.order).toMatch(/formes$/);
-      expect(b.family).toMatch(/idae$/);
-      expect(b.lengthCm).toBeGreaterThan(5);
-      expect(b.colors.length).toBeGreaterThan(0);
-    }
-  });
-});
+/** A made-up bird for threshold tests, so the numbers in the test are the numbers being graded. */
+const bird = (over: Partial<Bird>): Bird => ({ id: "x", common: "X", scientific: "Genus species", order: "Passeriformes", family: "Xidae", massG: 100, beakMm: 20, habitat: "Forest", diet: "Invertivore", ...over });
 
 describe("compare", () => {
   it("marks a correct guess solved with every tile exact", () => {
-    const f = compare(get("blujay"), get("blujay"));
-    expect(f).toMatchObject({ solved: true, taxonomy: "exact", size: "exact", colors: "exact", habitat: "exact", diet: "exact", sizeDirection: "same" });
+    const f = compare(get("Blue Jay"), get("Blue Jay"));
+    expect(f).toMatchObject({ solved: true, taxonomy: "exact", size: "exact", bill: "exact", habitat: "exact", diet: "exact", sizeDirection: "same", billDirection: "same" });
+    expect(tiles(f).every((t) => t.match === "exact")).toBe(true);
   });
-  it("tells Downy from Hairy Woodpecker by size alone", () => {
-    const f = compare(get("dowwoo"), get("haiwoo"));
-    expect(f).toMatchObject({ solved: false, taxonomy: "exact", colors: "exact", habitat: "exact", diet: "exact", size: "miss", sizeDirection: "higher" });
+
+  it("tells Downy from Hairy Woodpecker by size and bill", () => {
+    const f = compare(get("Downy Woodpecker"), get("Hairy Woodpecker"));
+    expect(f).toMatchObject({ solved: false, taxonomy: "exact", diet: "exact", size: "miss", sizeDirection: "higher", bill: "miss", billDirection: "higher" });
   });
+
   it("grades taxonomy by genus, family, then order", () => {
-    expect(compare(get("amecro"), get("comrav")).taxonomy).toBe("exact");
-    expect(compare(get("blujay"), get("comrav")).taxonomy).toBe("close");
-    const f = compare(get("norcar"), get("comrav"));
+    expect(compare(get("American Crow"), get("Common Raven")).taxonomy).toBe("exact");
+    expect(compare(get("Blue Jay"), get("Common Raven")).taxonomy).toBe("close");
+    const f = compare(get("Northern Cardinal"), get("Common Raven"));
     expect([f.taxonomy, f.sameOrder]).toEqual(["miss", true]);
-    expect(compare(get("mallar"), get("comrav")).sameOrder).toBe(false);
+    expect(compare(get("Mallard"), get("Common Raven")).sameOrder).toBe(false);
   });
-  it("grades partial colour overlap as close", () => {
-    expect(compare(get("norcar"), get("rewbla")).colors).toBe("exact");
-    expect(compare(get("norcar"), get("amecro")).colors).toBe("close");
-    expect(compare(get("yelwar"), get("amecro")).colors).toBe("miss");
+
+  it("grades size on the ratio of body masses", () => {
+    const answer = bird({ massG: 100 });
+    const grade = (massG: number) => compare(bird({ id: "g", massG }), answer);
+    expect(grade(100)).toMatchObject({ size: "exact", sizeDirection: "same" });
+    expect(grade(80)).toMatchObject({ size: "exact", sizeDirection: "higher" });
+    expect(grade(125)).toMatchObject({ size: "exact", sizeDirection: "lower" });
+    expect(grade(79)).toMatchObject({ size: "close", sizeDirection: "higher" });
+    expect(grade(50)).toMatchObject({ size: "close", sizeDirection: "higher" });
+    expect(grade(200)).toMatchObject({ size: "close", sizeDirection: "lower" });
+    expect(grade(49)).toMatchObject({ size: "miss", sizeDirection: "higher" });
+    expect(grade(201)).toMatchObject({ size: "miss", sizeDirection: "lower" });
+  });
+
+  it("grades size the same way whichever bird is the guess, with the arrow reversed", () => {
+    for (const [a, b] of [["Mallard", "Trumpeter Swan"], ["Ruby-throated Hummingbird", "Rufous Hummingbird"], ["American Crow", "Common Raven"]] as const) {
+      const ab = compare(get(a), get(b));
+      const ba = compare(get(b), get(a));
+      expect(ab.size).toBe(ba.size);
+      expect(ab.bill).toBe(ba.bill);
+      expect([ab.sizeDirection, ba.sizeDirection].sort()).toEqual(["higher", "lower"]);
+    }
+  });
+
+  it("grades bill length on a tighter ratio than mass", () => {
+    const answer = bird({ beakMm: 20 });
+    const grade = (beakMm: number) => compare(bird({ id: "g", beakMm }), answer);
+    expect(grade(22)).toMatchObject({ bill: "exact", billDirection: "lower" });
+    expect(grade(23)).toMatchObject({ bill: "close", billDirection: "lower" });
+    expect(grade(30)).toMatchObject({ bill: "close", billDirection: "lower" });
+    expect(grade(13)).toMatchObject({ bill: "miss", billDirection: "higher" });
+  });
+
+  it("grades habitat and diet as match or miss", () => {
+    expect(compare(get("Mallard"), get("Great Blue Heron"))).toMatchObject({ habitat: "exact", diet: "miss" });
+    expect(compare(get("Osprey"), get("Belted Kingfisher")).diet).toBe("exact");
+  });
+
+  it("has no colour tile until both birds have colour data", () => {
+    const plain = compare(get("Blue Jay"), get("Northern Cardinal"));
+    expect(plain.colors).toBeNull();
+    expect(tiles(plain).map((t) => t.clue)).toEqual(["taxonomy", "size", "bill", "habitat", "diet"]);
+    const red = bird({ id: "r", colors: ["red", "black"] });
+    expect(compare(red, bird({ colors: ["black", "red"] })).colors).toBe("exact");
+    expect(compare(red, bird({ colors: ["black"] })).colors).toBe("close");
+    expect(compare(red, bird({ colors: ["yellow"] })).colors).toBe("miss");
+    expect(compare(red, bird({})).colors).toBeNull();
+    expect(tiles(compare(red, bird({ colors: ["black"] }))).map((t) => t.clue)).toContain("colors");
   });
 });
 
 describe("information", () => {
-  it("is zero when a guess cannot split the candidates and positive when it can", () => {
-    expect(expectedBits(get("mallar"), [get("dowwoo")])).toBe(0);
-    expect(expectedBits(get("dowwoo"), [get("dowwoo"), get("haiwoo")])).toBe(1);
+  const small = inTiers(birds, ["backyard"]).slice(0, 40);
+
+  it("is zero when a guess cannot split the candidates and one bit when it halves them", () => {
+    expect(expectedBits(get("Mallard"), [get("Downy Woodpecker")])).toBe(0);
+    expect(expectedBits(get("Downy Woodpecker"), [get("Downy Woodpecker"), get("Hairy Woodpecker")])).toBe(1);
+    expect(splitBits([4, 4], 8)).toBe(1);
+    expect(splitBits([1, 1, 1, 1], 4)).toBe(2);
+    expect(splitBits([8], 8)).toBe(0);
   });
+
   it("never exceeds log2 of the candidate count", () => {
-    for (const b of birds) expect(expectedBits(b, birds)).toBeLessThanOrEqual(Math.log2(birds.length) + 1e-9);
+    for (const b of small) expect(expectedBits(b, small)).toBeLessThanOrEqual(Math.log2(small.length) + 1e-9);
   });
+
   it("keeps the true answer among the remaining candidates", () => {
-    const answer = get("osprey");
-    const guess = get("amerob");
+    const answer = get("Osprey");
+    const guess = get("American Robin");
     const left = remaining(birds, [{ guess, feedback: compare(guess, answer) }]);
     expect(left).toContain(answer);
-    expect(left.length).toBeLessThan(birds.length);
+    expect(left.length).toBeLessThan(birds.length / 4);
   });
+
   it("picks the only candidate when one is left", () => {
-    expect(bestGuess(birds, [get("killde")])).toBe(get("killde"));
+    expect(bestGuess(birds, [get("Killdeer")])).toBe(get("Killdeer"));
   });
 });
 
-describe("solvability", () => {
-  it("every bird can be solved within the guess limit by the greedy solver", () => {
-    for (const b of birds) expect(par(birds, b), b.common).toBeLessThanOrEqual(MAX_GUESSES);
+describe("solver", () => {
+  const solver = new Solver(birds);
+  const pars = solver.pars();
+
+  it("gives the same par as the simple solver", () => {
+    const small = inTiers(birds, ["backyard"]).slice(0, 40);
+    const fast = new Solver(small).pars();
+    for (const b of small) expect(fast.get(b.id), b.common).toBe(par(small, b));
   });
-  it("no two birds are indistinguishable", () => {
-    for (const a of birds) for (const b of birds) if (a !== b) expect(birds.some((g) => patternKey(compare(g, a)) !== patternKey(compare(g, b)))).toBe(true);
+
+  it("agrees with the simple functions on the best guess and its bits", () => {
+    const candidates = birds.filter((b) => b.family === "Picidae");
+    const best = solver.bestGuess(candidates);
+    expect(best.bird).toBe(bestGuess(birds, candidates));
+    expect(best.bits).toBe(expectedBits(best.bird, candidates));
+    expect(solver.expectedBits(get("Mallard"), candidates)).toBe(expectedBits(get("Mallard"), candidates));
+  });
+
+  it("solves every bird in the dataset within the guess limit", () => {
+    expect(pars.size).toBe(birds.length);
+    const over = birds.filter((b) => pars.get(b.id)! > MAX_GUESSES).map((b) => b.common);
+    expect(over).toEqual([]);
+  });
+
+  it("leaves a human some slack: nine birds in ten are solvable in four guesses or fewer", () => {
+    const within4 = birds.filter((b) => pars.get(b.id)! <= 4).length;
+    expect(within4 / birds.length).toBeGreaterThan(0.9);
+  });
+
+  it("solves a tier's birds while guessing from the whole list", () => {
+    const backyard = inTiers(birds, ["backyard"]);
+    const p = solver.pars(backyard);
+    expect([...p.keys()].sort()).toEqual(backyard.map((b) => b.id).sort());
+    expect(Math.max(...p.values())).toBeLessThanOrEqual(4);
+  });
+
+  it("refuses a bird it does not know", () => {
+    expect(() => solver.bestGuess([bird({ id: "nope" })])).toThrow(/not in this solver/);
   });
 });
 
@@ -77,11 +154,18 @@ describe("daily bird and sharing", () => {
   it("is deterministic per date and varies across dates", () => {
     expect(dailyBird(birds, "2026-12-25")).toBe(dailyBird(birds, "2026-12-25"));
     const month = new Set(Array.from({ length: 30 }, (_, i) => dailyBird(birds, `2026-11-${String(i + 1).padStart(2, "0")}`).id));
-    expect(month.size).toBeGreaterThan(15);
+    expect(month.size).toBeGreaterThan(25);
   });
-  it("renders one row of five squares per guess", () => {
-    const grid = shareGrid([compare(get("mallar"), get("blujay")), compare(get("blujay"), get("blujay"))]);
+
+  it("renders one row of squares per guess, one square per tile", () => {
+    const grid = shareGrid([compare(get("Mallard"), get("Blue Jay")), compare(get("Blue Jay"), get("Blue Jay"))]);
     expect(grid.split("\n")).toHaveLength(2);
     expect(grid.split("\n")[1]).toBe("🟩🟩🟩🟩🟩");
+  });
+
+  it("gives different pattern keys to different feedback", () => {
+    const answer = get("Blue Jay");
+    expect(patternKey(compare(get("Mallard"), answer))).not.toBe(patternKey(compare(get("Steller's Jay"), answer)));
+    expect(patternKey(compare(answer, answer)).startsWith("!")).toBe(true);
   });
 });
