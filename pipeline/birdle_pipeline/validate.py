@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import re
 
+from .bbs_counts import tier_for
 from .join import MATCH_KINDS
 
 ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -22,7 +23,7 @@ HABITATS = {"Forest", "Woodland", "Shrubland", "Grassland", "Wetland", "Marine",
 NICHES = {"Invertivore", "Omnivore", "Frugivore", "Aquatic predator", "Granivore", "Nectarivore", "Vertivore", "Herbivore terrestrial", "Herbivore aquatic", "Scavenger"}
 LIFESTYLES = {"Insessorial", "Terrestrial", "Generalist", "Aerial", "Aquatic"}
 SHEETS = {"avonet-ebird", "avonet-birdlife"}
-FIELDS = {"id", "aou", "common", "scientific", "order", "family", *RANGES, "habitat", "trophicNiche", "lifestyle", "migration", "traitSource"}
+FIELDS = {"id", "aou", "common", "scientific", "order", "family", *RANGES, "habitat", "trophicNiche", "lifestyle", "migration", "bbsRoutes", "routeShare", "tier", "traitSource"}
 
 
 def validate_record(r: dict) -> list[str]:
@@ -45,6 +46,15 @@ def validate_record(r: dict) -> list[str]:
     for field, allowed in (("habitat", HABITATS), ("trophicNiche", NICHES), ("lifestyle", LIFESTYLES), ("migration", {1, 2, 3})):
         if r[field] is not None and r[field] not in allowed:
             errors.append(f"{field}: unknown value {r[field]!r}")
+    routes, share = r["bbsRoutes"], r["routeShare"]
+    if isinstance(routes, bool) or not isinstance(routes, int) or routes < 0:
+        errors.append(f"bbsRoutes: {routes!r} is not a count")
+    if isinstance(share, bool) or not isinstance(share, (int, float)) or not 0 <= share <= 1:
+        errors.append(f"routeShare: {share!r} outside 0..1")
+    elif (routes == 0) != (share == 0):
+        errors.append(f"routeShare: {share!r} does not agree with bbsRoutes {routes!r}")
+    elif r["tier"] != tier_for(share):
+        errors.append(f"tier: {r['tier']!r} does not match routeShare {share}")
     src = r["traitSource"]
     if not isinstance(src, dict) or set(src) != {"sheet", "name", "match", "inferred"}:
         errors.append("traitSource: wrong shape")

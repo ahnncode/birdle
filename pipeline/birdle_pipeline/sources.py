@@ -41,6 +41,19 @@ BBS_SPECIES_LIST = Source(
     landing_page="https://doi.org/10.5066/P144YU3S",
 )
 
+BBS_STATES = Source(
+    id="bbs-route-counts",
+    title="North American Breeding Bird Survey Dataset (1966-2025), States.zip (counts per species, route and year)",
+    version="2026 release",
+    url="https://www.sciencebase.gov/catalog/file/get/6a0b0b0ab66b0188da36aedd?f=__disk__fb%2Ff3%2Fb6%2Ffbf3b68cd779b281a77c7b10b8289c8bf6b77497",
+    filename="bbs-states.zip",
+    md5="3b68e930953205b0be40ab5dc2fb2042",
+    licence=BBS_SPECIES_LIST.licence,
+    licence_url=BBS_SPECIES_LIST.licence_url,
+    citation=BBS_SPECIES_LIST.citation,
+    landing_page=BBS_SPECIES_LIST.landing_page,
+)
+
 AVONET = Source(
     id="avonet",
     title="AVONET: morphological, ecological and geographical data for all birds, Supplementary dataset 1",
@@ -58,4 +71,4 @@ AVONET = Source(
     landing_page="https://doi.org/10.6084/m9.figshare.16586228.v7",
 )
 
-ALL: tuple[Source, ...] = (BBS_SPECIES_LIST, AVONET)
+ALL: tuple[Source, ...] = (BBS_SPECIES_LIST, BBS_STATES, AVONET)

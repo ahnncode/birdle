@@ -89,7 +89,7 @@ def test_validation_catches_duplicates(joined):
 
 
 def test_export_writes_dataset_and_attribution(joined, tmp_path):
-    birds, meta = export.export(joined[0], sources.ALL, tmp_path, [])
+    birds, meta = export.export(joined[0], sources.ALL, tmp_path, [], 4)
     data = json.loads(birds.read_text(encoding="utf-8"))
     assert data == joined[0]
     assert birds.read_text(encoding="utf-8").count("\n") == len(data) + 2  # one record per line
@@ -104,7 +104,7 @@ def test_export_refuses_invalid_data(joined, tmp_path):
     bad = copy.deepcopy(joined[0])
     bad[0]["massG"] = -1
     with pytest.raises(export.ValidationError):
-        export.export(bad, sources.ALL, tmp_path, [])
+        export.export(bad, sources.ALL, tmp_path, [], 4)
     assert list(tmp_path.iterdir()) == []
 
 

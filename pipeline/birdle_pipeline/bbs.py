@@ -69,3 +69,18 @@ def parse_species_list(path: Path) -> list[Taxon]:
         elif whole_species_row:
             by_name[taxon.scientific] = taxon  # dicts keep the first insertion position
     return list(by_name.values())
+
+
+def aous_by_species(path: Path) -> dict[str, set[str]]:
+    """Scientific name -> every AOU number the survey files that species under: its own row, its named forms
+    and its "(unid. race)" row. Counts for "(Myrtle Warbler)" and "(Audubon's Warbler)" both belong to
+    Yellow-rumped Warbler. Hybrids and "unid. A / B" rows span two species and belong to neither."""
+    out: dict[str, set[str]] = {}
+    with path.open(encoding="latin-1", newline="") as f:
+        for row in csv.DictReader(f):
+            common, genus, epithet = row["English_Common_Name"].strip(), row["Genus"].strip(), row["Species"].strip()
+            if not is_full_species(common, epithet):
+                if not FORM.match(common) or " " in genus or " x " in epithet or not epithet or not EPITHET.match(epithet.split()[0]):
+                    continue
+            out.setdefault(f"{genus} {epithet.split()[0]}", set()).add(row["AOU"].strip().zfill(5))
+    return out

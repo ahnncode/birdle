@@ -8,6 +8,21 @@
   },
   "inferredTraits": 6,
   "unmatched": [],
+  "tiers": {
+    "measure": "routeShare: share of Breeding Bird Survey routes run since the given year that recorded the species at least once",
+    "sinceYear": 2015,
+    "routesSurveyed": 4422,
+    "atLeast": {
+      "backyard": 0.25,
+      "regional": 0.02,
+      "expert": 0.0
+    },
+    "species": {
+      "backyard": 109,
+      "regional": 265,
+      "expert": 303
+    }
+  },
   "sources": [
     {
       "id": "bbs-species-list",
@@ -20,6 +35,16 @@
       "md5": "ae778053cf2db6013f9a24d4e91cae98"
     },
     {
+      "id": "bbs-route-counts",
+      "title": "North American Breeding Bird Survey Dataset (1966-2025), States.zip (counts per species, route and year)",
+      "version": "2026 release",
+      "licence": "CC0-1.0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "citation": "Ziolkowski Jr., D.J., Lutmerding, M., Skalos, S.M., English, W.B., and Hudson, M-A.R., 2026, North American Breeding Bird Survey Dataset 1966 - 2025: U.S. Geological Survey data release, https://doi.org/10.5066/P144YU3S.",
+      "url": "https://doi.org/10.5066/P144YU3S",
+      "md5": "3b68e930953205b0be40ab5dc2fb2042"
+    },
+    {
       "id": "avonet",
       "title": "AVONET: morphological, ecological and geographical data for all birds, Supplementary dataset 1",
       "version": "figshare v7 (2022-12-05)",
@@ -30,5 +55,5 @@
       "md5": "1445afdcfb6df784010c2ca034544bc8"
     }
   ],
-  "changesMade": "Species filtered to full species on the BBS list; AVONET species averages joined by scientific name; fields renamed."
+  "changesMade": "Species filtered to full species on the BBS list; AVONET species averages joined by scientific name; fields renamed. Route share and difficulty tier computed by us from BBS route counts."
 }

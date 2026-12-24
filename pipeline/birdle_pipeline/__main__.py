@@ -5,7 +5,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from . import avonet, bbs, export, fetch, join, sources
+from . import avonet, bbs, bbs_counts, export, fetch, join, sources
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -13,12 +13,15 @@ ROOT = Path(__file__).resolve().parents[2]
 def build(cache: Path, out: Path, offline: bool) -> int:
     raw = cache / "raw"
     bbs_csv = fetch.fetch(sources.BBS_SPECIES_LIST, raw, offline=offline)
+    states_zip = fetch.fetch(sources.BBS_STATES, raw, offline=offline)
     avonet_xlsx = fetch.fetch(sources.AVONET, raw, offline=offline)
     sheets = avonet.extract_sheets(avonet_xlsx, cache)
     tables = {sheet: avonet.load_traits(path, avonet.SHEETS[sheet][1]) for sheet, path in sheets.items()}
     taxa = bbs.parse_species_list(bbs_csv)
     records, unmatched = join.join(taxa, tables["AVONET2_eBird"], tables["AVONET1_BirdLife"], join.load_synonyms())
-    birds, meta = export.export(records, sources.ALL, out, [f"{t.common} ({t.scientific})" for t in unmatched])
+    counts = bbs_counts.read_route_counts(states_zip)
+    bbs_counts.add_tiers(records, counts, bbs.aous_by_species(bbs_csv))
+    birds, meta = export.export(records, sources.ALL, out, [f"{t.common} ({t.scientific})" for t in unmatched], counts.total_routes)
     print(f"{len(taxa)} species on the BBS list, {len(records)} exported to {birds.relative_to(ROOT)}, {len(unmatched)} unmatched")
     for t in unmatched:
         print(f"  unmatched: {t.common} ({t.scientific})")

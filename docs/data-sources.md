@@ -41,7 +41,13 @@ Birdle may be public and might one day earn money, so a source must allow **redi
 - **Where read:** https://www.usgs.gov/data/2026-release-north-american-breeding-bird-survey-dataset-1966-2025 and the ScienceBase item the DOI resolves to, https://www.sciencebase.gov/catalog/item/6a0b0b0ab66b0188da36aedd
 - **Access:** no account or key.
 - **Limits to know:** the survey covers birds that breed in the United States and Canada and are detectable from roadside counts. Birds that only winter here, most seabirds and rare visitors are missing. The taxonomy follows the AOS checklist as USGS publishes it. The file is Latin-1 encoded.
-- **Later use:** the route counts in the same release (also CC0) are the planned source for difficulty tiers.
+
+### `bbs-route-counts`: the same release, `States.zip`
+
+- **What we take:** `States.zip` (65.6 MB, MD5 `3b68e930953205b0be40ab5dc2fb2042`), added 2026-12-24. One CSV per state or province; one row per species, route and year, with counts by ten-stop section. We read which routes recorded which species under the standard protocol (run protocol ID 101) from 2015 on.
+- **Licence, citation, access:** it is a file of the same data release as the species list, so the same CC0 1.0 mark, the same citation and the same landing page apply: https://doi.org/10.5066/P144YU3S. The file list and checksums were read from the ScienceBase item on 2026-12-24.
+- **What we derive:** for each species, the number of routes that recorded it (`bbsRoutes`), that number as a share of all 4,422 routes surveyed in the window (`routeShare`), and a difficulty tier from the share. Only these derived numbers are committed; the raw file stays in the git-ignored cache.
+- **Limits to know:** this measures how widely a bird is recorded on roadside counts in the breeding season. It is not abundance and not a range. Seabirds, night birds, marsh birds and far-northern breeders score lower than a birder would expect, and 58 of our 677 species were recorded on no route in the window. 2020 is nearly empty because the survey was cancelled. We did not filter runs by the acceptability flag (`RunType`) held in `Weather.csv`; for "was it recorded on this route at all" that matters little.
 
 ### `avonet`: AVONET, Supplementary dataset 1
 
