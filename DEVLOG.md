@@ -1,5 +1,24 @@
 # Dev log
 
+## 2026-12-24 (session 3)
+Done:
+- Difficulty tiers. The pipeline reads the Breeding Bird Survey's route counts (`States.zip`, CC0, same release as the species list) and gives each species the share of the 4,422 routes surveyed since 2015 that recorded it. Tiers: backyard at 25% of routes or more (109 species), regional at 2% or more (265), expert below (303). Counts for named forms (Myrtle Warbler, Oregon Junco) go to their species. 18 new pipeline tests.
+- The rules now run on the pipeline dataset. Size is graded on body mass, habitat and diet on AVONET's categories, and a bill-length clue is the fifth tile. `core/src/dataset.ts` holds plain-language labels and one-line descriptions for the 11 habitats and 10 diets. The 50-bird seed list is deleted.
+- Colour is not done: it is still waiting on Paul (NEEDS-PAUL). The rules grade colour as a sixth tile for birds that have colour data, so nothing needs rewriting when it arrives.
+- A `Solver` class grades every pair of birds once and walks the decision tree. Par for all 677 birds takes about 0.25 s; the old per-bird loop would have taken minutes. A test checks it against the simple solver.
+- `npm run play`: the game in a terminal, with partial-name matching, `hint`, `left`, an explanation of the bird at the end, and data credits printed from `birds.meta.json`. 19 tests play scripted games.
+
+Learned:
+- The game is solvable without colour. With five clues the greedy solver needs at most 5 guesses for any of the 677 birds (1 bird at 5, 123 at 4, 439 at 3). With only family, size, habitat and diet it needs 6 for four birds, which leaves a person no slack; that is why bill length was added.
+- 230 pairs of birds share every tile (same genus, similar mass and bill, same habitat and diet), for example Greater and Lesser Scaup. Only the arrows separate them. Colour and range are what tell such birds apart in the field, so the colour clue matters more for teaching than for solvability.
+- AVONET gives each species one habitat for its whole world range, and some will surprise North American players: Osprey is "Marine", Downy Woodpecker "Woodland" but Hairy "Forest". The end-of-game text explains each category, but a few may need a local override later.
+- Route share measures roadside detectability in the breeding season, not familiarity. Barred Owl and Dickcissel are "backyard"; 58 species were recorded on no route. Good enough to keep rarities out of the daily draw, not good enough to call a bird common.
+- Mass thresholds have to be ratios. Green is within a factor of 1.25, yellow within 2.
+
+Next:
+- Week 2: the Vite and React app in `web/`, starting with the daily puzzle. The terminal game's text for each tile is the model for the tile labels.
+- Colour, once Paul answers.
+
 ## 2026-12-23 (session 2)
 Done:
 - Licence review of 19 candidate sources in `docs/data-sources.md`. Cleared for use: USGS Breeding Bird Survey (CC0) and AVONET (CC BY 4.0). Also open: AviList, IOC, GBIF Backbone, EltonTraits. Ruled out: everything from Cornell (eBird, Clements, Macaulay, Birds of the World), BirdLife range maps, and the AOS checklist, which has no licence at all.

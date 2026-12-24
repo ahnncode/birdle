@@ -2,37 +2,52 @@
 
 A daily bird-guessing game that teaches you the birds as you play.
 
-You get six guesses to name the bird of the day. Each guess is graded on five clues: taxonomy, size, colours, habitat and diet. Birds you miss come back later until you know them.
+You get six guesses to name the bird of the day. Each guess is graded on five clues: family, size, bill length, habitat and diet. Birds you miss come back later until you know them.
 
-**Status:** early. The game rules exist as a tested library, and a data pipeline builds a 677-species dataset from open data. There is no web app yet. See [ROADMAP.md](ROADMAP.md).
+**Status:** early. The game rules are a tested library, a data pipeline builds a 677-species dataset from open data, and the game is playable in a terminal. There is no web app yet. See [ROADMAP.md](ROADMAP.md).
 
 ## What is here
 
 | Path | What it is |
 |---|---|
-| `core/` | Game rules in TypeScript: grading a guess, filtering candidates, scoring guesses by expected information, a greedy solver, the daily pick |
-| `data/seed/birds.json` | 50 hand-entered North American birds used to develop the rules. Trait values are approximate and will be replaced by the pipeline's output |
-| `data/birds.json` | 677 North American breeding birds with taxonomy and measured traits, built by the pipeline. `data/birds.meta.json` holds the sources and licences |
-| `pipeline/` | Python data pipeline: fetch, parse, join, validate, export. See [pipeline/README.md](pipeline/README.md) |
+| `core/` | Game rules in TypeScript: grading a guess, filtering candidates, scoring guesses by expected information, a greedy solver, the daily pick. `core/src/dataset.ts` turns the dataset into game birds and names the habitat and diet categories in plain words |
+| `cli/` | The game in a terminal, built on `core/` |
+| `data/birds.json` | 677 North American breeding birds with taxonomy, measured traits and a difficulty tier, built by the pipeline. `data/birds.meta.json` holds the sources and licences |
+| `pipeline/` | Python data pipeline: fetch, parse, join, tier, validate, export. See [pipeline/README.md](pipeline/README.md) |
 | `docs/data-sources.md` | Licence review of every data, photo and audio source considered |
 
 ## Run it
 
 ```
 npm install
-npm test          # rules and solvability tests
+npm test          # rules, solvability and command-line game tests
+npm run play      # play today's bird in the terminal (-- --help for options)
 npm run report    # best opening guesses and par distribution
 
 pip install -r pipeline/requirements.txt
 cd pipeline && python -m pytest && python -m birdle_pipeline build
 ```
 
+## The clues
+
+| Clue | Green | Yellow | Source |
+|---|---|---|---|
+| Family | same genus | same family | BBS species list |
+| Size | body mass within a factor of 1.25 | within a factor of 2 | AVONET |
+| Bill | bill length within a factor of 1.1 | within a factor of 1.5 | AVONET |
+| Habitat | same main habitat | | AVONET |
+| Diet | same main food | | AVONET |
+
+Size and bill also show an arrow pointing towards the answer. Size is body mass because no open dataset has body length. Thresholds are ratios because mass runs from 3 g to 11 kg. A colour clue is planned; it waits on a data source (see [NEEDS-PAUL.md](NEEDS-PAUL.md)).
+
+Each bird has a difficulty tier from how widely the Breeding Bird Survey records it: 109 backyard, 265 regional and 303 expert birds. The daily bird is drawn from the first two tiers. Any bird can be guessed.
+
 ## How clues are scored
 
-A guess splits the remaining birds into groups that would produce the same feedback. The more even the split, the more a guess tells you. `expectedBits` measures that as Shannon entropy. The solver always plays the highest-scoring guess, and the number of guesses it needs is the puzzle's par. The test suite fails if any bird cannot be solved within six guesses, so every daily puzzle is solvable by construction.
+A guess splits the remaining birds into groups that would produce the same feedback. The more even the split, the more a guess tells you. `expectedBits` measures that as Shannon entropy. The solver always plays the highest-scoring guess, and the number of guesses it needs is the puzzle's par. Across all 677 birds par is 3 for most, 4 for 123 and 5 for one. The test suite fails if any bird cannot be solved within six guesses, so every daily puzzle is solvable by construction.
 
 ## Credits
 
-Data: species list and taxonomy from the USGS North American Breeding Bird Survey Dataset, 2026 release (CC0 1.0, https://doi.org/10.5066/P144YU3S). Traits from AVONET, Tobias et al. 2022, Ecology Letters 25: 581-597 (CC BY 4.0, https://doi.org/10.1111/ele.13898); we selected species and renamed fields. Full terms are in [docs/data-sources.md](docs/data-sources.md).
+Data: species list and taxonomy from the USGS North American Breeding Bird Survey Dataset, 2026 release (CC0 1.0, https://doi.org/10.5066/P144YU3S). Difficulty tiers are computed by us from the same release's route counts. Traits from AVONET, Tobias et al. 2022, Ecology Letters 25: 581-597 (CC BY 4.0, https://doi.org/10.1111/ele.13898); we selected species and renamed fields. Full terms are in [docs/data-sources.md](docs/data-sources.md).
 
 Built by Paul with Claude (Anthropic) as a coding collaborator.

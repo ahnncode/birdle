@@ -3,7 +3,7 @@
 Work top to bottom. Tick a box only when the work is merged and CI is green. Add dated notes to `DEVLOG.md`.
 Anything that needs Paul (an account, an API key, a licence decision, making something public) goes in `NEEDS-PAUL.md` and is skipped until he answers.
 
-Decisions so far: North American birds first. Python for the pipeline, TypeScript and React for the app. Starting fresh (the repo was empty).
+Decisions so far: North American birds first. Five clues: family, size (body mass), bill length, habitat, diet; colour joins when its data is cleared. The daily bird comes from the backyard and regional tiers; any bird can be guessed. Python for the pipeline, TypeScript and React for the app. Starting fresh (the repo was empty).
 
 ## Week 1: data and rules
 - [x] Game rules library with tests (`core/`)
@@ -11,9 +11,10 @@ Decisions so far: North American birds first. Python for the pipeline, TypeScrip
 - [x] Licence review of every candidate data source, written up in `docs/data-sources.md` (taxonomy, traits, ranges, photos, audio). No source is used before its terms are recorded. xeno-canto is still unreviewed, see NEEDS-PAUL
 - [x] Pipeline skeleton in `pipeline/`: fetch, validate, join, export, with schema tests
 - [x] Taxonomy and measured traits for all North American species (677 species that breed in the US and Canada; winter-only visitors and most seabirds are not on the source list, see NEEDS-PAUL)
-- [ ] Colour, habitat and diet fields derived from sourced data, replacing the hand-entered seed. Includes moving the size clue from length to body mass, since no open source has body length
-- [ ] Difficulty tiers (backyard, regional, expert) from observation frequency
-- [ ] Command-line game that plays against the real dataset
+- [x] Habitat and diet clues from sourced data (AVONET's categories, with plain-language labels), replacing the hand-entered seed. The size clue moved from length to body mass, since no open source has body length. A bill-length clue was added as the fifth tile while colour is blocked
+- [ ] Colour clue from sourced data. Blocked: needs Paul's answer on the plumage colour data, see NEEDS-PAUL. The rules already grade colour as a sixth tile when a bird has colour data
+- [x] Difficulty tiers (backyard, regional, expert) from observation frequency: the share of Breeding Bird Survey routes that recorded each species since 2015
+- [x] Command-line game that plays against the real dataset (`npm run play`)
 
 ## Week 2: the web app
 - [ ] Vite, React and TypeScript app in `web/` using `core/`
