@@ -1,72 +1,34 @@
 /** The command-line game. Everything here is plain functions over text, so the tests can play whole games without a terminal. */
-import { Bird, Feedback, MAX_GUESSES, Solver, compare, remaining, shareGrid, tiles } from "../core/src/index";
-import { DIETS, HABITATS, formatMass } from "../core/src/dataset";
+import { Bird, Feedback, MAX_GUESSES, Solver, compare, remaining, shareGrid } from "../core/src/index";
+import { CLUE_HELP, creditLines, describeAnswer, describeTiles } from "../core/src/describe";
+import { findBird } from "../core/src/search";
 
 const SQUARE = { exact: "🟩", close: "🟨", miss: "⬛" } as const;
 
-/** Lower case, no apostrophes, anything else that is not a letter or digit becomes a space. "Wilson's Snipe" -> "wilsons snipe". */
-export function normalise(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/['’]/g, "")
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-}
-
-export type Lookup = { kind: "found"; bird: Bird } | { kind: "ambiguous"; options: Bird[] } | { kind: "none" };
-
-/** Find a bird by what the player typed: its full name, or any part of the name that fits only one bird. */
-export function findBird(query: string, birds: Bird[]): Lookup {
-  const q = normalise(query);
-  if (!q) return { kind: "none" };
-  const exact = birds.find((b) => normalise(b.common) === q || b.scientific.toLowerCase() === query.trim().toLowerCase());
-  if (exact) return { kind: "found", bird: exact };
-  const options = birds.filter((b) => ` ${normalise(b.common)}`.includes(` ${q}`));
-  const loose = options.length ? options : birds.filter((b) => normalise(b.common).includes(q));
-  if (loose.length === 1) return { kind: "found", bird: loose[0] };
-  return loose.length ? { kind: "ambiguous", options: loose } : { kind: "none" };
-}
-
-const genus = (b: Bird) => b.scientific.split(" ")[0];
-
 /** The lines shown for one guess: the bird, then one line per clue saying what matched and which way to go. */
-export function describeGuess(n: number, guess: Bird, f: Feedback): string[] {
-  const taxonomy =
-    f.taxonomy === "exact" ? `same genus (${genus(guess)})` : f.taxonomy === "close" ? `same family (${guess.family})` : f.sameOrder ? `same order (${guess.order}), different family` : "different order";
-  const arrow = (d: Feedback["sizeDirection"], up: string, down: string) => (d === "same" ? "" : d === "higher" ? `  ▲ the answer is ${up}` : `  ▼ the answer is ${down}`);
-  const text: Record<string, string> = {
-    taxonomy,
-    size: `${formatMass(guess.massG)}${arrow(f.sizeDirection, "heavier", "lighter")}`,
-    bill: `${Math.round(guess.beakMm)} mm${arrow(f.billDirection, "longer", "shorter")}`,
-    habitat: HABITATS[guess.habitat].label,
-    diet: DIETS[guess.diet].label,
-    colors: (guess.colors ?? []).join(", "),
-  };
-  const name = { taxonomy: "Family", size: "Size", bill: "Bill", habitat: "Habitat", diet: "Diet", colors: "Colours" } as const;
-  return [`${n}. ${guess.common}`, ...tiles(f).map((t) => `   ${SQUARE[t.match]} ${name[t.clue].padEnd(8)}${text[t.clue]}`)];
+export function guessLines(n: number, guess: Bird, f: Feedback): string[] {
+  const arrow = { higher: "▲", lower: "▼", same: "" } as const;
+  return [
+    `${n}. ${guess.common}`,
+    ...describeTiles(guess, f).map((t) => `   ${SQUARE[t.match]} ${t.name.padEnd(8)}${t.value}${t.hint ? `  ${arrow[t.direction ?? "same"]} ${t.hint}` : ""}`),
+  ];
 }
 
-/** What the player sees when the game ends: the bird and what its clues mean. */
-export function describeAnswer(answer: Bird): string[] {
-  return [
-    `${answer.common} (${answer.scientific})`,
-    `   ${answer.family}, ${answer.order}`,
-    `   Size     ${formatMass(answer.massG)}, bill ${Math.round(answer.beakMm)} mm`,
-    `   Habitat  ${HABITATS[answer.habitat].label}. ${HABITATS[answer.habitat].about}`,
-    `   Diet     ${DIETS[answer.diet].label}. ${DIETS[answer.diet].about}`,
-  ];
+/** What the player sees when the game ends. */
+export function answerLines(answer: Bird): string[] {
+  const a = describeAnswer(answer);
+  return [a.title, `   ${a.taxonomy}`, ...a.facts.map((f) => `   ${f.name.padEnd(9)}${f.value}${f.about ? `. ${f.about}` : ""}`)];
 }
 
 export const HELP = [
   `Name the bird in ${MAX_GUESSES} guesses. Type a bird's name, or part of it.`,
   "Each guess is graded on five clues: 🟩 match, 🟨 close, ⬛ no match.",
-  "   Family   🟩 same genus, 🟨 same family",
-  "   Size     body mass. 🟩 within a quarter, 🟨 within double. The arrow points to the answer",
-  "   Bill     bill length. 🟩 within a tenth, 🟨 within half. The arrow points to the answer",
-  "   Habitat  the habitat the bird uses most",
-  "   Diet     what most of its food is",
+  ...CLUE_HELP.map((c) => `   ${c.name.padEnd(9)}${c.text}`),
   "Commands: hint (the most informative guess), left (birds still possible), credits, help, quit.",
 ];
+
+/** Credits as the terminal shows them. */
+export const creditText = (meta: Parameters<typeof creditLines>[0]) => ["Data credits:", ...creditLines(meta).map((l) => `   ${l}`)];
 
 export interface GameOptions {
   /** Every bird that may be guessed. */
@@ -97,7 +59,7 @@ export async function playGame({ birds, pool, answer, solver, par, credits, ask,
       write("");
       write(outcome === "won" ? `Solved in ${history.length} of ${MAX_GUESSES}. Par was ${par}.` : `Out of guesses. Par was ${par}.`);
       write("");
-      describeAnswer(answer).forEach(write);
+      answerLines(answer).forEach(write);
       write("");
       write(shareGrid(history.map((h) => h.feedback)));
       write("");
@@ -149,21 +111,8 @@ export async function playGame({ birds, pool, answer, solver, par, credits, ask,
     }
     const feedback = compare(found.bird, answer);
     history.push({ guess: found.bird, feedback });
-    describeGuess(history.length, found.bird, feedback).forEach(write);
+    guessLines(history.length, found.bird, feedback).forEach(write);
     if (feedback.solved) return finish("won");
   }
   return finish("lost");
-}
-
-/** Credit lines built from the dataset's metadata, so the game shows the attribution its sources require. */
-export function creditLines(meta: { sources: { title: string; licence: string; citation: string }[]; changesMade: string }): string[] {
-  const seen = new Set<string>();
-  const lines = ["Data credits:"];
-  for (const s of meta.sources) {
-    if (seen.has(s.citation)) continue;
-    seen.add(s.citation);
-    lines.push(`   ${s.citation} Licence: ${s.licence}.`);
-  }
-  lines.push(`   Changes made: ${meta.changesMade}`);
-  return lines;
 }

@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import meta from "../../data/birds.meta.json";
 import { MAX_GUESSES, Solver, compare } from "../../core/src/index";
 import { birds, inTiers } from "../../core/src/dataset";
-import { creditLines, describeAnswer, describeGuess, findBird, normalise, playGame } from "../game";
+import { findBird, normalise, searchBirds } from "../../core/src/search";
+import { answerLines, creditText, guessLines, playGame } from "../game";
 import { parseArgs } from "../args";
 
 const get = (common: string) => birds.find((b) => b.common === common)!;
@@ -19,7 +20,7 @@ async function play(answer: string, lines: string[]) {
     answer: get(answer),
     solver,
     par: 3,
-    credits: creditLines(meta),
+    credits: creditText(meta),
     ask: async () => input.shift() ?? null,
     write: (line) => out.push(line),
   });
@@ -60,9 +61,24 @@ describe("finding a bird by name", () => {
   });
 });
 
+describe("search suggestions", () => {
+  it("puts the exact name first, then names where the query starts a word", () => {
+    expect(searchBirds("mallard", birds)[0]).toBe(get("Mallard"));
+    const crows = searchBirds("crow", birds).map((b) => b.common);
+    expect(crows.slice(0, 2)).toEqual(["American Crow", "Fish Crow"]);
+    expect(crows).toContain("White-crowned Sparrow");
+    const crow = findBird("crow", birds);
+    expect(crow.kind === "ambiguous" && crow.options.map((b) => b.common)).toEqual(["American Crow", "Fish Crow"]);
+  });
+  it("respects the limit and returns nothing for an empty query", () => {
+    expect(searchBirds("warbler", birds, 8)).toHaveLength(8);
+    expect(searchBirds("", birds)).toEqual([]);
+  });
+});
+
 describe("describing a guess", () => {
   it("names what matched and points towards the answer", () => {
-    const lines = describeGuess(2, get("American Crow"), compare(get("American Crow"), get("Common Raven")));
+    const lines = guessLines(2, get("American Crow"), compare(get("American Crow"), get("Common Raven")));
     expect(lines[0]).toBe("2. American Crow");
     expect(lines[1]).toMatch(/🟩 Family +same genus \(Corvus\)/);
     expect(lines[2]).toMatch(/Size +\d+ g +▲ the answer is heavier/);
@@ -71,7 +87,7 @@ describe("describing a guess", () => {
   });
 
   it("separates family, order and no relation", () => {
-    const family = (guess: string, answer: string) => describeGuess(1, get(guess), compare(get(guess), get(answer)))[1];
+    const family = (guess: string, answer: string) => guessLines(1, get(guess), compare(get(guess), get(answer)))[1];
     expect(family("Blue Jay", "Common Raven")).toMatch(/🟨 Family +same family \(Corvidae\)/);
     expect(family("Northern Cardinal", "Common Raven")).toMatch(/⬛ Family +same order \(Passeriformes\), different family/);
     expect(family("Mallard", "Common Raven")).toMatch(/⬛ Family +different order/);
@@ -79,13 +95,13 @@ describe("describing a guess", () => {
 
   it("never gives the answer's own values away in a wrong guess", () => {
     const answer = get("Common Raven");
-    const text = describeGuess(1, get("Mallard"), compare(get("Mallard"), answer)).join("\n");
+    const text = guessLines(1, get("Mallard"), compare(get("Mallard"), answer)).join("\n");
     expect(text).not.toContain("Raven");
     expect(text).not.toContain("Corv");
   });
 
   it("explains the answer's habitat and diet at the end", () => {
-    const text = describeAnswer(get("Osprey")).join("\n");
+    const text = answerLines(get("Osprey")).join("\n");
     expect(text).toContain("Osprey (Pandion haliaetus)");
     expect(text).toContain("Pandionidae, Accipitriformes");
     expect(text).toMatch(/Diet +Aquatic animals\. Mostly animals caught in or at the water/);
@@ -189,9 +205,10 @@ describe("options", () => {
 
 describe("credits", () => {
   it("names every source once with its licence, and the changes made", () => {
-    const lines = creditLines(meta);
+    const lines = creditText(meta);
     expect(lines.filter((l) => l.includes("Breeding Bird Survey"))).toHaveLength(1);
     expect(lines.join("\n")).toMatch(/Tobias.*CC-BY-4\.0/);
     expect(lines.at(-1)).toMatch(/^ +Changes made: /);
+    expect(lines[0]).toBe("Data credits:");
   });
 });

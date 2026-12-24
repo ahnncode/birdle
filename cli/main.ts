@@ -4,7 +4,7 @@ import meta from "../data/birds.meta.json";
 import { Solver, dailyBird } from "../core/src/index";
 import { birds, inTiers } from "../core/src/dataset";
 import { Args, USAGE, parseArgs } from "./args";
-import { creditLines, playGame } from "./game";
+import { creditText, playGame } from "./game";
 
 async function main(): Promise<number> {
   let args: Args;
@@ -42,7 +42,7 @@ async function main(): Promise<number> {
     });
 
   console.log(`Birdle, ${args.random ? "a random bird" : args.date}. ${pool.length} birds could be the answer.`);
-  await playGame({ birds, pool, answer, solver, par, credits: creditLines(meta), ask, write: (line) => console.log(line) });
+  await playGame({ birds, pool, answer, solver, par, credits: creditText(meta), ask, write: (line) => console.log(line) });
   rl.close();
   return 0;
 }
