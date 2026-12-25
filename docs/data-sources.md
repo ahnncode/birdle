@@ -20,7 +20,7 @@ Birdle may be public and might one day earn money, so a source must allow **redi
 | Dale et al. 2015 plumage scores | plumage colour, passerines | CC0 1.0 | Candidate, not used yet |
 | Senior et al. colour data (Zenodo) | plumage colour, passerines | CC BY 4.0 | Candidate, covers under half our species |
 | Wikimedia Commons | photos, audio | per file | Usable file by file, terms only partly read |
-| iNaturalist | photos, audio, counts | per item, default CC BY-NC | Only CC0, CC BY and CC BY-SA items |
+| iNaturalist | photos, audio, counts | per item, default CC BY-NC | **In use for photos** (CC0, CC BY and CC BY-SA items only) |
 | xeno-canto | audio | per recording | **Not reviewed**: terms pages blocked automated reading |
 | AOS Check-list | taxonomy | none stated | Not usable without permission |
 | eBird / Clements taxonomy | taxonomy | no open licence | Not usable |
@@ -59,9 +59,23 @@ Birdle may be public and might one day earn money, so a source must allow **redi
 - **Access:** no account or key. One 21.5 MB workbook.
 - **Limits to know:** names date from 2021. Nine BBS species need a hand-made name map (`pipeline/birdle_pipeline/synonyms.csv`). Four of those were split after AVONET was published, so their traits describe the broader pre-split species; they are flagged `"match":"split"`. Western Flycatcher and Redpoll were lumped since 2021, so AVONET's numbers describe one of the former species. AVONET has no total body length and no plumage colour. Body mass comes mostly from Dunning's handbook via AVONET; five of our species have inferred values and are flagged.
 
+### `inaturalist-photos`: one photo per species, found through the iNaturalist API
+
+Added 2026-12-25. The general terms for iNaturalist are under "Photos and audio" below, as read on 2026-12-23. They could not be re-read on 2026-12-25 (the page reader was not available in that session), so nothing here goes beyond what was recorded then.
+
+- **What we take:** metadata only, in `data/photos.json`: for each species the URL of one photo at iNaturalist's "medium" size (500 px on the long side), its pixel dimensions, its licence, the credit line iNaturalist gives for it, and the address of its page on iNaturalist. **No image file is downloaded, stored or committed.** The web app shows the image from iNaturalist's open-data bucket (`inaturalist-open-data.s3.amazonaws.com`), at the end of a game only.
+- **Licence:** per photo. We accept **CC0, CC BY and CC BY-SA** and nothing else. The licence comes from the API's `license_code` for that photo. Photos marked NC or ND, photos with any flag on them, and photos held outside the open-data bucket are skipped. `pipeline/birdle_pipeline/photos.py` enforces this when choosing, and a test enforces it on the committed file.
+- **Which photo:** the first acceptable photo among those iNaturalist's community chose to illustrate the species. 460 of the 677 species have one (267 of the 374 that can be the daily bird). The other 217 are listed under `missing` and the game shows no photo for them. A fallback exists (`photos --with-observations`: the first acceptable photo from the species' most-favourited verified observation) but is off: a sample of 18 looked at on 2026-12-25 included a gull that was a speck in a car park, an eagle mid-fight and a grebe behind a turtle. Those sample images were viewed and deleted, not kept.
+- **Attribution shown:** the credit line is the API's own `attribution` text, in the format iNaturalist asks for ("© name, some rights reserved (CC BY)"), shown directly under the photo with a link to the photo's iNaturalist page, and again for every photo on the credits page. Photos are shown unaltered.
+- **Licence link and version:** the API gives the licence family (CC BY) but not its version. Photos uploaded to iNaturalist are 4.0 as far as we know; photos it imported from Flickr may be 2.0. We therefore do not print a version. The link to the photo's page, where the licence is stated and linked, is how the credit points to the licence terms. If a version is ever printed, it must come from the photo's page, not from an assumption.
+- **API use:** 934 requests on 2026-12-25: 694 name searches (one per species, a second by English name for 17), 23 requests for species records 30 at a time, and 217 observation searches for the fallback that was then switched off. Spaced more than a second apart, under the 60 a minute iNaturalist asks for, identified by the User-Agent `birdle-pipeline (+https://github.com/ahnncode/birdle)`. No account or key. Responses are cached so a re-run repeats nothing. This is a one-off lookup for an application, not a bulk copy of the data.
+- **Limits to know:** the list is a snapshot. A photographer can change a licence or delete a photo later; a CC licence already granted is not revoked by that, but the image address may stop working, in which case the app shows no photo. Re-run `python -m birdle_pipeline photos` (after clearing `pipeline/.cache/inat`) to refresh. Species names are matched by scientific name, then by English name, so a bird iNaturalist names differently on both counts gets no photo (none did this time).
+- **Not settled, see NEEDS-PAUL:** whether a deployed site should keep showing images straight from iNaturalist's bucket or serve its own copies. The licences allow copies. Linking sends each player's browser to Amazon's servers and leans on iNaturalist's hosting; copying puts about 20 MB of images in our hosting. No iNaturalist statement on hot-linking the bucket has been read.
+- **Other terms that apply (read 2026-12-23):** iNaturalist's name and logo are not licensed, so the app names it only as the source and says it is not affiliated. iNaturalist data may not be used to train AI models for commercial purposes; we do not.
+
 ### Attribution shown to players
 
-`data/birds.meta.json` carries both citations and licences. The web app must show a credits page built from it. That is a Week 2 task, listed in the roadmap.
+`data/birds.meta.json` carries both data citations and licences, and `data/photos.json` carries a credit for every photo. The web app shows a short credit in its footer on every page, the photo's credit under each photo, and a credits page (`#/credits`) built from both files.
 
 ## Approved, not used yet
 
@@ -102,7 +116,7 @@ None is in use. Colour is the one clue with no ready-made open source, so these 
 
 ## Photos and audio
 
-Nothing is used yet. Rules for when it is: store the licence, author and source URL with every asset; show the credit wherever the asset appears; accept only CC0, CC BY, CC BY-SA and public domain; never NC or ND.
+iNaturalist photos are in use since 2026-12-25 (see `inaturalist-photos` above). No audio is used. The rules: store the licence, author and source URL with every asset; show the credit wherever the asset appears; accept only CC0, CC BY, CC BY-SA and public domain; never NC or ND.
 
 ### Wikimedia Commons
 

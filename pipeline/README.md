@@ -21,6 +21,14 @@ python -m pytest                           # no network needed
 | Validate | `validate.py` | Checks every record against the schema: field set, name formats, plausible ranges, known categories, no duplicates |
 | Export | `export.py` | Writes `data/birds.json` and `data/birds.meta.json` (counts, source versions, licences, citations). Refuses to write invalid data |
 
+## Photos
+
+```
+python -m birdle_pipeline photos           # writes data/photos.json
+```
+
+`photos.py` asks the iNaturalist API for each species' page photos and keeps the first one that is CC0, CC BY or CC BY-SA, unflagged and held in iNaturalist's open-data store. It writes the photo's address, size, licence, credit and source page, never the image. It is a separate command because it reads a live service: the result is a dated snapshot, not a reproducible build. Requests are a second apart and cached in `pipeline/.cache/inat`; delete that folder to refresh. Terms: `inaturalist-photos` in `docs/data-sources.md`.
+
 ## Adding a source
 
 1. Read its terms and write them up in [`docs/data-sources.md`](../docs/data-sources.md). It must allow redistribution, derivatives and commercial use.
