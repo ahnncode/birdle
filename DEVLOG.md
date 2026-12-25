@@ -1,5 +1,27 @@
 # Dev log
 
+## 2026-12-25 (session 4)
+Done:
+- Photo reveal. When a round ends the game shows the bird's photo with the photographer's credit under it and a link to the photo's page. `python -m birdle_pipeline photos` builds `data/photos.json` from the iNaturalist API: 460 of 677 birds have a photo (267 of the 374 possible daily birds). Licences: 308 CC BY, 105 CC BY-SA, 47 CC0; nothing NC or ND. Only addresses and credits are committed, no image files. Terms and the request count are in `docs/data-sources.md`. 14 pipeline tests, none using the network.
+- Credits page at `#/credits`: both data sources with their licences, the changes we made, and a credit for every photo. Linked from the footer on every page.
+- Saved progress. Each guess is saved on the device, so a reload brings today's game back. Finished days give games played, win rate, current and best streak, and wins by number of guesses, shown after each round. A blocked or full store loses the save, not the game.
+- Share: "Birdle 2026-12-25 2/6" and the grid, with a copy button. It never names a bird.
+- End-to-end tests (`npm run e2e`, new CI job): Playwright drives the production build at desktop and phone sizes through a loss, a reload, a win with photo and copy, keyboard-only play and the credits page. Image requests are stubbed, so CI asks iNaturalist for nothing. CI also attaches the built site to each run.
+- Song clue and deploy preview are not done: both wait on Paul (NEEDS-PAUL).
+
+Learned:
+- A third of species pages on iNaturalist have no openly licensed photo, because most contributors keep the default non-commercial licence. Common birds are not spared: Bald Eagle has none.
+- Falling back to a species' most-favourited observation fills every gap but picks spectacle over portrait. In a sample of 18: a gull as a speck beside a skip, an eagle fighting, a grebe behind a turtle. For a game that teaches what a bird looks like, no photo is better than a misleading one, so the fallback is off.
+- The API gives a photo's licence family but not its version, so the credit links to the photo's page, where the licence is stated, and prints no version.
+- Wikimedia's API answered "too many requests" to the very first request from the workspace. Not worked around. It remains the place to fill the 217 gaps.
+- The page reader was not available this session, so iNaturalist's terms were not re-read; the work rests on the 2026-12-23 reading.
+- The game page asks no other site for anything until the round is over; a test holds that. After that the photo comes from iNaturalist's image store, which is a choice Paul should make before going public.
+- The photo list adds a 148 kB file (22 kB gzipped) to the build. It is loaded only when a round ends or the credits page opens.
+
+Next:
+- Week 3: the post-game lesson (the bird, its look-alikes, how to tell them apart). The 230 pairs that share every tile are the natural look-alike list.
+- Fill the photo gaps once Paul says how. Song and colour, once Paul answers.
+
 ## 2026-12-24 (session 3)
 Done:
 - Difficulty tiers. The pipeline reads the Breeding Bird Survey's route counts (`States.zip`, CC0, same release as the species list) and gives each species the share of the 4,422 routes surveyed since 2015 that recorded it. Tiers: backyard at 25% of routes or more (109 species), regional at 2% or more (265), expert below (303). Counts for named forms (Myrtle Warbler, Oregon Junco) go to their species. 18 new pipeline tests.

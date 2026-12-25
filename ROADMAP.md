@@ -19,10 +19,12 @@ Decisions so far: North American birds first. Five clues: family, size (body mas
 ## Week 2: the web app
 - [x] Vite, React and TypeScript app in `web/` using `core/`
 - [x] Daily puzzle: search box, five-tile feedback rows, win and loss states
-- [ ] Photo reveal and song clue, with attribution shown for every asset
-- [ ] Credits page built from `data/birds.meta.json` (CC BY requires the AVONET credit to be visible to players). A footer with the credits is in place; the page itself is still to do
-- [ ] Share grid, streaks and stats stored on the device
-- [ ] Deploy preview and end-to-end tests in CI
+- [x] Photo reveal, with the credit shown under every photo. 460 of 677 birds have an openly licensed photo (iNaturalist, CC0, CC BY and CC BY-SA only); the rest show none, see NEEDS-PAUL
+- [ ] Song clue. Blocked: needs Paul's answer on xeno-canto, see NEEDS-PAUL
+- [x] Credits page built from `data/birds.meta.json` and `data/photos.json` (`#/credits`), linked from the footer of every page
+- [x] Share grid, streaks and stats stored on the device. Today's guesses survive a reload
+- [x] End-to-end tests in CI: a real browser against the production build, at desktop and phone sizes
+- [ ] Deploy preview. Blocked: needs a hosting site and token from Paul, see NEEDS-PAUL. Until then CI attaches the built site to each run as a download
 
 ## Week 3: learning
 - [ ] Post-game lesson: the bird, its look-alikes, how to tell them apart

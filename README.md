@@ -4,7 +4,7 @@ A daily bird-guessing game that teaches you the birds as you play.
 
 You get six guesses to name the bird of the day. Each guess is graded on five clues: family, size, bill length, habitat and diet. Birds you miss come back later until you know them.
 
-**Status:** early. The game rules are a tested library, a data pipeline builds a 677-species dataset from open data, and the daily puzzle is playable in a terminal and in a web app that runs locally. It is not deployed yet, and has no photos, songs or saved progress. See [ROADMAP.md](ROADMAP.md).
+**Status:** early. The game rules are a tested library, a data pipeline builds a 677-species dataset from open data, and the daily puzzle is playable in a terminal and in a web app that runs locally. The web app shows a credited photo when a round ends (for 460 of the birds), keeps your streak and stats on your device, and has a result to share. It is not deployed yet and has no songs. See [ROADMAP.md](ROADMAP.md).
 
 ## What is here
 
@@ -14,7 +14,9 @@ You get six guesses to name the bird of the day. Each guess is graded on five cl
 | `cli/` | The game in a terminal, built on `core/` |
 | `web/` | The web app: Vite, React and TypeScript, built on `core/` |
 | `data/birds.json` | 677 North American breeding birds with taxonomy, measured traits and a difficulty tier, built by the pipeline. `data/birds.meta.json` holds the sources and licences |
-| `pipeline/` | Python data pipeline: fetch, parse, join, tier, validate, export. See [pipeline/README.md](pipeline/README.md) |
+| `data/photos.json` | One openly licensed photo for each of 460 birds: address, licence, credit and source page. No image files are in the repo |
+| `e2e/` | End-to-end tests: a real browser against the built app |
+| `pipeline/` | Python data pipeline: fetch, parse, join, tier, validate, export, and the photo lookup. See [pipeline/README.md](pipeline/README.md) |
 | `docs/data-sources.md` | Licence review of every data, photo and audio source considered |
 
 ## Run it
@@ -25,6 +27,7 @@ npm test          # rules, solvability, terminal game and web app tests
 npm run play      # play today's bird in the terminal (-- --help for options)
 npm run dev       # the web app at http://localhost:5173
 npm run build     # production build in web/dist
+npm run e2e       # browser tests against the build (first: npx playwright install chromium)
 npm run report    # best opening guesses and par distribution
 
 pip install -r pipeline/requirements.txt
@@ -51,6 +54,6 @@ A guess splits the remaining birds into groups that would produce the same feedb
 
 ## Credits
 
-Data: species list and taxonomy from the USGS North American Breeding Bird Survey Dataset, 2026 release (CC0 1.0, https://doi.org/10.5066/P144YU3S). Difficulty tiers are computed by us from the same release's route counts. Traits from AVONET, Tobias et al. 2022, Ecology Letters 25: 581-597 (CC BY 4.0, https://doi.org/10.1111/ele.13898); we selected species and renamed fields. Full terms are in [docs/data-sources.md](docs/data-sources.md).
+Data: species list and taxonomy from the USGS North American Breeding Bird Survey Dataset, 2026 release (CC0 1.0, https://doi.org/10.5066/P144YU3S). Difficulty tiers are computed by us from the same release's route counts. Traits from AVONET, Tobias et al. 2022, Ecology Letters 25: 581-597 (CC BY 4.0, https://doi.org/10.1111/ele.13898); we selected species and renamed fields. Photos are by iNaturalist contributors under CC0, CC BY or CC BY-SA; each is credited under the photo and on the app's credits page, and listed in `data/photos.json`. Birdle is not affiliated with iNaturalist. Full terms are in [docs/data-sources.md](docs/data-sources.md).
 
 Built by Paul with Claude (Anthropic) as a coding collaborator.
