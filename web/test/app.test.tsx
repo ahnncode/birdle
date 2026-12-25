@@ -1,19 +1,46 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
-import { dailyBird } from "../../core/src/index";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { dailyBird, shareText } from "../../core/src/index";
 import { birds, inTiers } from "../../core/src/dataset";
 import { App } from "../src/App";
 import { Game } from "../src/Game";
+import type { PhotoManifest } from "../src/Photo";
+import { KEY, Store, stats } from "../src/progress";
+import { Share } from "../src/Share";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.location.hash = "";
+});
+
+const DAY = "2026-12-25";
+
+/** A two-photo stand-in for data/photos.json, so these tests do not depend on which photos the real list holds. */
+const manifest: PhotoManifest = {
+  sourceName: "iNaturalist",
+  sourceUrl: "https://www.inaturalist.org",
+  retrieved: "2026-12-25",
+  note: "Each photo is used under the licence named in its credit.",
+  missing: [],
+  photos: [
+    { id: "osprey", photoId: 7, url: "https://inaturalist-open-data.s3.amazonaws.com/photos/7/medium.jpg", width: 2048, height: 1365, licence: "CC BY", credit: "© Ada Finch, some rights reserved (CC BY)", page: "https://www.inaturalist.org/photos/7" },
+    { id: "mallard", photoId: 8, url: "https://inaturalist-open-data.s3.amazonaws.com/photos/8/medium.jpg", width: 1000, height: 800, licence: "CC0", credit: "Sam Teal, no rights reserved (CC0)", page: "https://www.inaturalist.org/photos/8" },
+  ],
+};
+const loadPhotos = () => Promise.resolve(manifest);
+
+const memory = (initial: Record<string, string> = {}): Store & { data: Record<string, string> } => {
+  const data = { ...initial };
+  return { data, getItem: (k) => data[k] ?? null, setItem: (k, v) => void (data[k] = v) };
+};
 
 const get = (common: string) => birds.find((b) => b.common === common)!;
 const pool = inTiers(birds, ["backyard", "regional"]);
 
 function setup(answer = "Blue Jay") {
-  render(<Game birds={birds} pool={pool} answer={get(answer)} />);
+  render(<Game birds={birds} pool={pool} answer={get(answer)} date={DAY} loadPhotos={loadPhotos} />);
   const user = userEvent.setup();
   const guess = async (typed: string) => {
     await user.type(screen.getByRole("combobox"), `${typed}{Enter}`);
@@ -77,7 +104,7 @@ describe("daily puzzle", () => {
     expect(result.textContent).toContain("Pandionidae, Accipitriformes");
     expect(result.textContent).toContain("Mostly animals caught in or at the water");
     expect(result.textContent).toMatch(/Par for this bird is \d\./);
-    expect(within(result).getByLabelText("Your result as a grid of squares").textContent).toMatch(/\n🟩🟩🟩🟩🟩$/);
+    expect(within(result).getByLabelText("Your result, without spoilers").textContent).toMatch(/^Birdle 2026-12-25 2\/6\n.*\n🟩🟩🟩🟩🟩$/);
   });
 
   it("is lost after six wrong guesses, and then names the bird", async () => {
@@ -97,22 +124,139 @@ describe("daily puzzle", () => {
   });
 });
 
+describe("when the game is over", () => {
+  it("shows the bird's photo with its credit and a link to the photo's page", async () => {
+    const { guess } = setup("Osprey");
+    await guess("osprey");
+    const img = (await screen.findByRole("img", { name: "Osprey" })) as HTMLImageElement;
+    expect(img.src).toBe("https://inaturalist-open-data.s3.amazonaws.com/photos/7/medium.jpg");
+    const figure = img.closest("figure")!;
+    expect(figure.textContent).toContain("Photo: © Ada Finch, some rights reserved (CC BY), via iNaturalist");
+    expect(within(figure).getByRole("link", { name: "iNaturalist" }).getAttribute("href")).toBe("https://www.inaturalist.org/photos/7");
+  });
+
+  it("shows no photo, and no broken image, for a bird without one or when the image fails", async () => {
+    const { guess } = setup("Blue Jay");
+    await guess("blue jay");
+    await screen.findByText(/Par for this bird/);
+    expect(screen.queryByRole("img")).toBeNull();
+    cleanup();
+    const second = setup("Mallard");
+    await second.guess("mallard");
+    const img = await screen.findByRole("img", { name: "Mallard" });
+    img.dispatchEvent(new Event("error"));
+    await waitFor(() => expect(screen.queryByRole("img")).toBeNull());
+    expect(document.body.textContent).not.toContain("Sam Teal");
+  });
+
+  it("never loads the photo while the game is in play", async () => {
+    const load = vi.fn(loadPhotos);
+    render(<Game birds={birds} pool={pool} answer={get("Osprey")} date={DAY} loadPhotos={load} />);
+    await userEvent.setup().type(screen.getByRole("combobox"), "mallard{Enter}");
+    expect(load).not.toHaveBeenCalled();
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  it("copies a result that names no bird", async () => {
+    const copy = vi.fn(() => Promise.resolve());
+    const text = shareText(DAY, []);
+    render(<Share text={`${text}🟩`} copy={copy} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Copy result" }));
+    expect(copy).toHaveBeenCalledWith("Birdle 2026-12-25 X/6\n🟩");
+    expect(screen.getByRole("status").textContent).toBe("Copied. Paste it anywhere.");
+  });
+
+  it("says so when the clipboard is not available", async () => {
+    render(<Share text="Birdle" copy={() => Promise.reject(new Error("denied"))} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Copy result" }));
+    expect(screen.getByRole("status").textContent).toBe("Could not copy. Select the text above instead.");
+  });
+
+  it("shows the player's record, with numbers in text", async () => {
+    const record = stats({ "2026-12-23": { guesses: ["a", "b"], result: "won" }, "2026-12-24": { guesses: ["a", "b"], result: "won" }, "2026-12-25": { guesses: ["a"], result: "won" } }, DAY);
+    render(<Game birds={birds} pool={pool} answer={get("Osprey")} date={DAY} initial={[get("Osprey")]} stats={record} loadPhotos={loadPhotos} />);
+    const panel = screen.getByRole("region", { name: "Your record on this device" });
+    expect(panel.textContent).toContain("Played3");
+    expect(panel.textContent).toContain("Won100%");
+    expect(panel.textContent).toContain("Streak3");
+    expect(within(panel).getByRole("listitem", { name: "2 guesses: 2 wins" })).toBeTruthy();
+    expect(within(panel).getByRole("listitem", { name: "1 guess: 1 win" }).className).toBe("today");
+  });
+});
+
 describe("app", () => {
   it("shows the date, the day's puzzle and the data credits", () => {
-    render(<App date="2026-12-25" />);
+    render(<App date="2026-12-25" store={memory()} loadPhotos={loadPhotos} />);
     expect(screen.getByRole("heading", { level: 1, name: "Birdle" })).toBeTruthy();
     expect(screen.getByText("December 25, 2026")).toBeTruthy();
     expect(screen.getByRole("combobox")).toBeTruthy();
     const footer = screen.getByRole("contentinfo");
     expect(footer.textContent).toContain("AVONET, Tobias et al. 2022");
     expect(within(footer).getByRole("link", { name: "CC BY 4.0" }).getAttribute("href")).toBe("https://creativecommons.org/licenses/by/4.0/");
-    expect(footer.textContent).toContain("https://doi.org/10.1111/ele.13898");
+    expect(within(footer).getByRole("link", { name: "Full credits" }).getAttribute("href")).toBe("#/credits");
   });
 
   it("gives everyone the same bird on the same day", async () => {
     const answer = dailyBird(pool, "2026-12-25");
-    render(<App date="2026-12-25" />);
+    render(<App date="2026-12-25" store={memory()} loadPhotos={loadPhotos} />);
     await userEvent.setup().type(screen.getByRole("combobox"), `${answer.scientific}{Enter}`);
     expect(screen.getByRole("heading", { level: 2, name: "Solved in 1 of 6" })).toBeTruthy();
+  });
+
+  it("saves each guess, and brings the game back after a reload", async () => {
+    const store = memory();
+    const first = render(<App date={DAY} store={store} loadPhotos={loadPhotos} />);
+    const user = userEvent.setup();
+    await user.type(screen.getByRole("combobox"), "mallard{Enter}");
+    expect(JSON.parse(store.data[KEY])).toEqual({ [DAY]: { guesses: ["mallard"] } });
+    first.unmount();
+
+    render(<App date={DAY} store={store} loadPhotos={loadPhotos} />);
+    expect(rows()).toEqual(["1 Mallard"]);
+    expect(screen.getByText("5 of 6 guesses left")).toBeTruthy();
+    await user.type(screen.getByRole("combobox"), `${dailyBird(pool, DAY).scientific}{Enter}`);
+    expect(JSON.parse(store.data[KEY])[DAY].result).toBe("won");
+    expect(within(screen.getByRole("region", { name: "Your record on this device" })).getByRole("listitem", { name: "2 guesses: 1 win" })).toBeTruthy();
+  });
+
+  it("shows a finished game as finished on return, and counts the streak from earlier days", () => {
+    const answer = dailyBird(pool, DAY);
+    const store = memory({ [KEY]: JSON.stringify({ "2026-12-24": { guesses: ["mallard"], result: "won" }, [DAY]: { guesses: ["mallard", answer.id], result: "won" } }) });
+    render(<App date={DAY} store={store} loadPhotos={loadPhotos} />);
+    expect(screen.getByRole("heading", { level: 2, name: "Solved in 2 of 6" })).toBeTruthy();
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.getByRole("region", { name: "Your record on this device" }).textContent).toContain("Streak2");
+  });
+
+  it("starts a new game on a new day and ignores saved birds it no longer knows", () => {
+    const store = memory({ [KEY]: JSON.stringify({ "2026-12-24": { guesses: ["mallard"] }, [DAY]: { guesses: ["dodo", "mallard"] } }) });
+    render(<App date={DAY} store={store} loadPhotos={loadPhotos} />);
+    expect(rows()).toEqual(["1 Mallard"]);
+  });
+
+  it("has a credits page with every data source, its licence, and every photo's credit", async () => {
+    window.location.hash = "#/credits";
+    render(<App date={DAY} store={memory()} loadPhotos={loadPhotos} />);
+    const page = screen.getByRole("article");
+    expect(within(page).getByRole("heading", { level: 2, name: "Credits" })).toBeTruthy();
+    expect(page.textContent).toContain("https://doi.org/10.1111/ele.13898");
+    expect(page.textContent).toContain("https://doi.org/10.5066/P144YU3S");
+    expect(page.textContent).toContain("Changes we made: Species filtered");
+    expect(within(page).getByRole("link", { name: "CC BY 4.0, Creative Commons Attribution" }).getAttribute("href")).toBe("https://creativecommons.org/licenses/by/4.0/");
+    expect(within(page).getByRole("link", { name: "CC0 1.0, public domain dedication" })).toBeTruthy();
+    const osprey = await within(page).findByRole("link", { name: "Osprey" });
+    expect(osprey.getAttribute("href")).toBe("https://www.inaturalist.org/photos/7");
+    expect(osprey.closest("li")!.textContent).toBe("Osprey: © Ada Finch, some rights reserved (CC BY)");
+    expect(page.textContent).toContain("Sam Teal, no rights reserved (CC0)");
+    expect(screen.queryByRole("combobox")).toBeNull();
+    expect(screen.getByRole("link", { name: /Back to today's bird/ }).getAttribute("href")).toBe("#/");
+  });
+
+  it("moves between the game and the credits when the address changes", async () => {
+    render(<App date={DAY} store={memory()} loadPhotos={loadPhotos} />);
+    expect(screen.getByRole("combobox")).toBeTruthy();
+    window.location.hash = "#/credits";
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    expect(await screen.findByRole("heading", { level: 2, name: "Credits" })).toBeTruthy();
   });
 });

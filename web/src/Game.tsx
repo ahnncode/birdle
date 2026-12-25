@@ -4,7 +4,9 @@ import { CLUE_HELP } from "../../core/src/describe";
 import { GuessRow, announce } from "./GuessRow";
 import { Result } from "./Result";
 import { SearchBox } from "./SearchBox";
-import { addGuess, newGame, status } from "./state";
+import type { PhotoManifest } from "./Photo";
+import type { Stats } from "./progress";
+import { Game as GameState, addGuess, newGame, status } from "./state";
 
 interface Props {
   /** Every bird that may be guessed. */
@@ -12,10 +14,24 @@ interface Props {
   /** The birds the answer was drawn from. */
   pool: Bird[];
   answer: Bird;
+  /** The puzzle's date. */
+  date: string;
+  /** Guesses already made today, when the player comes back to a saved game. */
+  initial?: Bird[];
+  /** Called after every guess, so the game can be saved. */
+  onChange?: (game: GameState) => void;
+  stats?: Stats;
+  loadPhotos?: () => Promise<PhotoManifest>;
 }
 
-export function Game({ birds, pool, answer }: Props) {
-  const [game, setGame] = useState(() => newGame(answer));
+export function Game({ birds, pool, answer, date, initial = [], onChange, stats, loadPhotos }: Props) {
+  const [game, setGame] = useState(() => initial.reduce(addGuess, newGame(answer)));
+  const guess = (bird: Bird) => {
+    const next = addGuess(game, bird);
+    if (next === game) return;
+    setGame(next);
+    onChange?.(next);
+  };
   const state = status(game);
   const last = game.guesses.at(-1);
   const left = MAX_GUESSES - game.guesses.length;
@@ -40,7 +56,7 @@ export function Game({ birds, pool, answer }: Props) {
 
       {state === "playing" && (
         <>
-          <SearchBox birds={birds} exclude={game.guesses} disabled={false} onGuess={(b) => setGame((g) => addGuess(g, b))} />
+          <SearchBox birds={birds} exclude={game.guesses} disabled={false} onGuess={guess} />
           <p className="count">
             {left} of {MAX_GUESSES} guesses left
           </p>
@@ -52,7 +68,7 @@ export function Game({ birds, pool, answer }: Props) {
         {last ? announce(last, compare(last, answer)) : ""}
       </p>
 
-      {state !== "playing" && <Result game={game} birds={birds} pool={pool} />}
+      {state !== "playing" && <Result game={game} birds={birds} pool={pool} date={date} stats={stats} loadPhotos={loadPhotos} />}
 
       {game.guesses.length > 0 && (
         <section aria-labelledby="guesses-title">

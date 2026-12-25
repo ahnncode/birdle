@@ -314,7 +314,7 @@ dd {
 }
 
 .result .grid {
-  margin: 0.9rem 0 0;
+  margin: 0;
   font-size: 1.25rem;
   line-height: 1.2;
   font-family: inherit;
@@ -328,10 +328,157 @@ footer {
   color: var(--muted);
 }
 
-footer ul {
-  padding-left: 1.1rem;
-  margin: 0.4rem 0;
+.photo {
+  margin: 0.75rem 0;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  max-width: 500px;
+  height: auto;
+  border-radius: 0.4rem;
+  background: var(--miss-bg);
+}
+
+.photo figcaption {
+  margin-top: 0.3rem;
+  font-size: 0.8125rem;
+  color: var(--muted);
   overflow-wrap: anywhere;
+}
+
+.share {
+  margin-top: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.share .grid {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: var(--exact-bg);
+  color: var(--exact-ink);
+  cursor: pointer;
+}
+
+.stats {
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.stats h3,
+.stats h4 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.stats h4 {
+  margin-top: 0.9rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.result .stats .figures {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin: 0;
+  text-align: center;
+}
+
+.result .stats .figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.stats .figures dd {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.stats .figures dt {
+  font-weight: 400;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.dist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.dist li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dist .n {
+  width: 1ch;
+  font-weight: 600;
+}
+
+.dist .bar {
+  background: var(--miss-bg);
+  color: var(--miss-ink);
+  padding: 0.05rem 0.5rem;
+  border-radius: 0.25rem;
+  text-align: right;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dist .today .bar {
+  background: var(--exact-bg);
+  color: var(--exact-ink);
+}
+
+.back {
+  margin: 0 0 0.75rem;
+}
+
+.credits h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  margin: 0 0 0.5rem;
+}
+
+.credits h3 {
+  margin: 1.5rem 0 0.4rem;
+}
+
+.credits ul {
+  padding-left: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.credits li {
+  margin-bottom: 0.35rem;
+}
+
+.photo-credits {
+  font-size: 0.875rem;
+}
+
+footer p {
+  margin: 0.3rem 0;
 }
 
 @media (max-width: 34rem) {

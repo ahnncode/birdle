@@ -295,3 +295,9 @@ export function shareGrid(feedbacks: Feedback[]): string {
   const sq = { exact: "🟩", close: "🟨", miss: "⬛" } as const;
   return feedbacks.map((f) => tiles(f).map((t) => sq[t.match]).join("")).join("\n");
 }
+
+/** The text a player shares: the day, the score and the grid. It never names a bird. */
+export function shareText(isoDate: string, feedbacks: Feedback[]): string {
+  const score = feedbacks.some((f) => f.solved) ? feedbacks.length : "X";
+  return `Birdle ${isoDate} ${score}/${MAX_GUESSES}\n${shareGrid(feedbacks)}`;
+}

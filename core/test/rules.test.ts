@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Bird, MAX_GUESSES, Solver, bestGuess, compare, dailyBird, expectedBits, par, patternKey, remaining, shareGrid, splitBits, tiles } from "../src/index";
+import { Bird, MAX_GUESSES, Solver, bestGuess, compare, dailyBird, expectedBits, par, patternKey, remaining, shareGrid, shareText, splitBits, tiles } from "../src/index";
 import { birds, inTiers } from "../src/dataset";
 
 const get = (common: string) => {
@@ -161,6 +161,15 @@ describe("daily bird and sharing", () => {
     const grid = shareGrid([compare(get("Mallard"), get("Blue Jay")), compare(get("Blue Jay"), get("Blue Jay"))]);
     expect(grid.split("\n")).toHaveLength(2);
     expect(grid.split("\n")[1]).toBe("🟩🟩🟩🟩🟩");
+  });
+
+  it("shares the date, the score and the grid, and never a bird's name", () => {
+    const miss = compare(get("Mallard"), get("Blue Jay"));
+    const hit = compare(get("Blue Jay"), get("Blue Jay"));
+    expect(shareText("2026-12-25", [miss, hit])).toBe(`Birdle 2026-12-25 2/6\n${shareGrid([miss, hit])}`);
+    const lost = shareText("2026-12-25", Array.from({ length: MAX_GUESSES }, () => miss));
+    expect(lost.split("\n")[0]).toBe("Birdle 2026-12-25 X/6");
+    expect(lost).not.toMatch(/Mallard|Jay/);
   });
 
   it("gives different pattern keys to different feedback", () => {
