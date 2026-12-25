@@ -16,6 +16,30 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # The built site, downloadable from the run page. A hosted preview waits on a hosting decision (NEEDS-PAUL).
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+          retention-days: 14
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      # A real browser against the production build, at desktop and phone sizes. Image requests are stubbed.
+      - run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 14
   pipeline:
     runs-on: ubuntu-latest
     steps:

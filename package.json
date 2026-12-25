@@ -9,9 +9,11 @@
     "play": "tsx cli/main.ts",
     "dev": "vite --config web/vite.config.ts",
     "build": "vite build --config web/vite.config.ts",
-    "preview": "vite preview --config web/vite.config.ts"
+    "preview": "vite preview --config web/vite.config.ts",
+    "e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
