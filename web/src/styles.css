@@ -551,7 +551,222 @@ footer p {
   padding-left: 1.2rem;
 }
 
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  margin-top: 0.75rem;
+}
+
+nav a {
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+nav a[aria-current="page"] {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+nav .badge {
+  font-weight: 700;
+}
+
+.note {
+  margin: 1rem 0 0;
+  color: var(--muted);
+}
+
+.review h2,
+.progress h2 {
+  margin: 0 0 0.5rem;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.5rem;
+}
+
+.review h3,
+.progress h3 {
+  margin: 1.5rem 0 0.4rem;
+  font-size: 1.1rem;
+}
+
+.card,
+.drill,
+.done {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  background: var(--surface);
+}
+
+.drill h3 {
+  margin-top: 0;
+}
+
+.card .count,
+.drill .count {
+  margin: 0 0 0.5rem;
+}
+
+.done p {
+  margin: 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 0.9rem;
+  margin: 0.75rem 0;
+}
+
+.facts > div {
+  display: contents;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin: 1rem 0 0.75rem;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.options legend {
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.options button {
+  min-height: 2.75rem;
+  background: var(--bg);
+  color: var(--ink);
+  border: 2px solid var(--line);
+  text-align: left;
+}
+
+.options button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.options button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.options button.right {
+  background: var(--exact-bg);
+  color: var(--exact-ink);
+  border-color: var(--exact-bg);
+}
+
+.options button.wrong {
+  border-color: var(--ink);
+  border-style: dashed;
+}
+
+.apart .lead {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.apart ul {
+  margin: 0.2rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.next {
+  margin-top: 0.9rem;
+}
+
+.pairs ul,
+.queue,
+.families {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pairs li,
+.queue li,
+.families li {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pairs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.pairs .times,
+.queue span,
+.families span,
+.progress .intro {
+  color: var(--muted);
+}
+
+.families .names {
+  display: block;
+  color: var(--ink);
+}
+
+.progress .figures {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  text-align: center;
+}
+
+.progress .figures > div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding: 0.7rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface);
+}
+
+.progress .figures dd {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.progress .figures dt {
+  font-weight: normal;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.progress details {
+  margin-top: 0.75rem;
+}
+
 @media (max-width: 34rem) {
+  .options {
+    grid-template-columns: 1fr;
+  }
+
+  .progress .figures {
+    grid-template-columns: 1fr 1fr;
+  }
+
   /* Five tiles do not fit across a phone: the family tile takes a row, the other four pair up. */
   .tiles {
     grid-template-columns: 1fr 1fr;

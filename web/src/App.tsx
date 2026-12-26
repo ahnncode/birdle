@@ -3,8 +3,12 @@ import { dailyBird } from "../../core/src/index";
 import { birds, inTiers } from "../../core/src/dataset";
 import { Credits } from "./Credits";
 import { Game } from "./Game";
+import { Learning, due, loadLearning, miss, mixUp, saveLearning } from "./learning";
+import { sameTiles } from "../../core/src/lesson";
+import { FinishedDay, ProgressView } from "./ProgressView";
+import { Review } from "./Review";
 import type { PhotoManifest } from "./Photo";
-import { Store, browserStore, load, save, stats } from "./progress";
+import { Day, Progress, Store, browserStore, load, save, stats } from "./progress";
 import { Game as GameState, status } from "./state";
 
 /** The daily bird is drawn from the birds most players can have met. Any bird can be guessed. */
@@ -14,6 +18,21 @@ const byId = new Map(birds.map((b) => [b.id, b]));
 const longDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
 
 const CREDITS = "#/credits";
+const REVIEW = "#/review";
+const PROGRESS = "#/progress";
+
+/** The bird of a saved day. Days saved before the answer was kept fall back to the winning guess, or to the draw. */
+const answerOf = (date: string, day: Day) => day.answer ?? (day.result === "won" ? day.guesses.at(-1)! : dailyBird(pool, date).id);
+
+export const finishedDays = (progress: Progress): FinishedDay[] =>
+  Object.entries(progress)
+    .flatMap(([date, day]) => (day.result ? [{ date, answer: answerOf(date, day), result: day.result }] : []))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+/** Every lost day's bird has a review card. Adds the ones that are missing, for games lost before review existed. */
+export function backfill(l: Learning, days: FinishedDay[]): Learning {
+  return days.reduce((acc, d) => (d.result === "lost" && !acc.cards[d.answer] && byId.has(d.answer) ? miss(acc, d.answer, d.date) : acc), l);
+}
 
 function useHash(): string {
   const [hash, setHash] = useState(() => window.location.hash);
@@ -35,15 +54,32 @@ interface Props {
 export function App({ date = new Date().toISOString().slice(0, 10), store, loadPhotos }: Props) {
   const kept = useMemo(() => store ?? browserStore(), [store]);
   const [progress, setProgress] = useState(() => load(kept));
+  const [learning, setLearning] = useState(() => {
+    const saved = loadLearning(kept);
+    const filled = backfill(saved, finishedDays(progress));
+    if (filled !== saved) saveLearning(kept, filled);
+    return filled;
+  });
   const hash = useHash();
   const answer = dailyBird(pool, date);
 
+  const onLearning = (next: Learning) => {
+    setLearning(next);
+    saveLearning(kept, next);
+  };
   const onChange = (game: GameState) => {
     const state = status(game);
-    const next = { ...progress, [date]: { guesses: game.guesses.map((g) => g.id), ...(state === "playing" ? {} : { result: state }) } };
+    const next = { ...progress, [date]: { guesses: game.guesses.map((g) => g.id), ...(state === "playing" ? {} : { result: state, answer: game.answer.id }) } };
     setProgress(next);
     save(kept, next);
+    if (state === "playing") return;
+    // A lost bird goes to review. A guess that matched the answer on every tile is a pair the player could not tell apart.
+    let l = state === "lost" ? miss(learning, game.answer.id, date) : learning;
+    for (const g of game.guesses) if (sameTiles(g, game.answer)) l = mixUp(l, g.id, game.answer.id, date);
+    if (l !== learning) onLearning(l);
   };
+  const dueCount = due(learning, date).length;
+  const lost = progress[date]?.result === "lost";
   // Saved guesses that are no longer in the dataset are dropped.
   const initial = (progress[date]?.guesses ?? []).flatMap((id) => byId.get(id) ?? []);
 
@@ -54,6 +90,17 @@ export function App({ date = new Date().toISOString().slice(0, 10), store, loadP
         <p>
           The bird of <time dateTime={date}>{longDate(date)}</time>
         </p>
+        <nav aria-label="Pages">
+          <a href="#/" aria-current={[CREDITS, REVIEW, PROGRESS].includes(hash) ? undefined : "page"}>
+            Today
+          </a>
+          <a href={REVIEW} aria-current={hash === REVIEW ? "page" : undefined}>
+            Review{dueCount > 0 && <span className="badge"> {dueCount} due</span>}
+          </a>
+          <a href={PROGRESS} aria-current={hash === PROGRESS ? "page" : undefined}>
+            Progress
+          </a>
+        </nav>
       </header>
       <main>
         {hash === CREDITS ? (
@@ -63,9 +110,20 @@ export function App({ date = new Date().toISOString().slice(0, 10), store, loadP
             </p>
             <Credits load={loadPhotos} />
           </>
+        ) : hash === REVIEW ? (
+          <Review key={date} birds={birds} learning={learning} today={date} onLearning={onLearning} loadPhotos={loadPhotos} />
+        ) : hash === PROGRESS ? (
+          <ProgressView birds={birds} pool={pool} days={finishedDays(progress)} learning={learning} today={date} />
         ) : (
-          /* A new date is a new game. */
-          <Game key={date} birds={birds} pool={pool} answer={answer} date={date} initial={initial} onChange={onChange} stats={stats(progress, date)} loadPhotos={loadPhotos} />
+          <>
+            {/* A new date is a new game. */}
+            <Game key={date} birds={birds} pool={pool} answer={answer} date={date} initial={initial} onChange={onChange} stats={stats(progress, date)} loadPhotos={loadPhotos} />
+            {lost && (
+              <p className="note">
+                The {answer.common} is on your <a href={REVIEW}>review list</a> and comes back tomorrow.
+              </p>
+            )}
+          </>
         )}
       </main>
       <footer>
@@ -74,7 +132,7 @@ export function App({ date = new Date().toISOString().slice(0, 10), store, loadP
           <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). Photos: iNaturalist contributors, credited beside each photo.{" "}
           <a href={CREDITS}>Full credits</a>
         </p>
-        <p>Your guesses and record are kept on this device only.</p>
+        <p>Your guesses, record and review list are kept on this device only.</p>
       </footer>
     </div>
   );

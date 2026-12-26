@@ -109,11 +109,61 @@ test("the credits page lists the data sources and a credit for every photo", asy
   await expect(page.getByRole("combobox")).toBeVisible();
 });
 
+test("a missed bird comes back the next day in review, and a wrong pick becomes a pair to drill", async ({ page }) => {
+  await open(page);
+  const answer = await loseAndLearn(page);
+  await expect(page.getByText(`The ${answer} is on your review list and comes back tomorrow.`)).toBeVisible();
+  const nav = page.getByRole("navigation", { name: "Pages" });
+  await expect(nav.getByRole("link", { name: "Review", exact: true })).toBeVisible();
+
+  // The next day.
+  await page.clock.setFixedTime(new Date("2026-12-26T12:00:00Z"));
+  await page.reload();
+  await nav.getByRole("link", { name: "Review 1 due" }).click();
+  await expect(page).toHaveURL(/#\/review$/);
+  await expect(page.getByText("Bird 1 of 1")).toBeVisible();
+  const question = page.getByRole("group", { name: "Which bird is this?" });
+  await expect(question.getByRole("button")).toHaveCount(4);
+  // The question does not name the bird outside its options.
+  await expect(page.locator(".facts")).not.toContainText(answer);
+
+  const wrong = (await question.getByRole("button").allTextContents()).find((name) => name !== answer)!;
+  await question.getByRole("button", { name: wrong, exact: true }).click();
+  await expect(page.getByRole("status")).toContainText(`Not quite. This is the ${answer}, not the ${wrong}.`);
+  await expect(page.locator(".apart")).toContainText(`The ${answer} against the ${wrong}:`);
+  await page.getByRole("button", { name: "Finish" }).click();
+  await expect(page.getByText("All caught up.")).toBeVisible();
+
+  // The pair is offered for a drill, and survives a reload.
+  await page.reload();
+  const pairs = page.getByRole("region", { name: "Pairs you mix up" });
+  await expect(pairs).toContainText("mixed up once");
+  await pairs.getByRole("button", { name: /^Drill / }).click();
+  await expect(page.getByText(/^Question 1 of \d$/)).toBeVisible();
+  await page.locator(".options button").first().click();
+  await expect(page.getByRole("status")).toContainText(/^(Right|No)\. /);
+
+  // A day later the bird is due again; this time it is named.
+  await page.clock.setFixedTime(new Date("2026-12-27T12:00:00Z"));
+  await page.goto("./#/review");
+  await page.reload();
+  await page.getByRole("group", { name: "Which bird is this?" }).getByRole("button", { name: answer, exact: true }).click();
+  await expect(page.getByRole("status")).toContainText(`Right. It is the ${answer}. It comes back in 3 days.`);
+
+  await nav.getByRole("link", { name: "Progress" }).click();
+  const progress = page.getByRole("article");
+  await expect(progress).toContainText(/Birds named1 of \d+/);
+  await expect(progress.getByRole("region", { name: "Review list" })).toContainText(`${answer} due December 30, step 2 of 5`);
+  await expect(progress.getByRole("region", { name: "Pairs you have mixed up" })).toContainText(wrong);
+});
+
 test("nothing is wider than the screen", async ({ page }) => {
   await open(page);
   await loseAndLearn(page);
-  for (const path of ["./", "./#/credits"]) {
+  await page.clock.setFixedTime(new Date("2026-12-26T12:00:00Z"));
+  for (const path of ["./", "./#/credits", "./#/review", "./#/progress"]) {
     await page.goto(path);
+    await page.reload();
     await expect(page.getByRole("contentinfo")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   }

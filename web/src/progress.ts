@@ -6,6 +6,8 @@ export interface Day {
   guesses: string[];
   /** Set once the day's game is over. */
   result?: "won" | "lost";
+  /** The day's bird, saved when the game is over so that the record does not depend on how the daily bird is drawn. */
+  answer?: string;
 }
 
 /** Days by ISO date. */
@@ -35,7 +37,8 @@ const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s);
 const isDay = (d: unknown): d is Day => {
   const day = d as Day;
   return (
-    typeof d === "object" && d !== null && Array.isArray(day.guesses) && day.guesses.every((g) => typeof g === "string") && (day.result === undefined || day.result === "won" || day.result === "lost")
+    typeof d === "object" && d !== null && Array.isArray(day.guesses) && day.guesses.every((g) => typeof g === "string") && (day.result === undefined || day.result === "won" || day.result === "lost") &&
+    (day.answer === undefined || typeof day.answer === "string")
   );
 };
 
