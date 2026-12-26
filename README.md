@@ -4,15 +4,15 @@ A daily bird-guessing game that teaches you the birds as you play.
 
 You get six guesses to name the bird of the day. Each guess is graded on five clues: family, size, bill length, habitat and diet. Birds you miss come back later until you know them.
 
-**Status:** early. The game rules are a tested library, a data pipeline builds a 677-species dataset from open data, and the daily puzzle is playable in a terminal and in a web app that runs locally. The web app shows a credited photo when a round ends (for 460 of the birds), keeps your streak and stats on your device, and has a result to share. It is not deployed yet and has no songs. See [ROADMAP.md](ROADMAP.md).
+**Status:** early. The game rules are a tested library, a data pipeline builds a 677-species dataset from open data, and the daily puzzle is playable in a terminal and in a web app that runs locally. The web app shows a credited photo when a round ends (for 460 of the birds), keeps your streak and stats on your device, and has a result to share. After each round it compares the bird with its nearest relatives; a bird you miss comes back in review until you know it, pairs you mix up get drills, and a progress page shows the birds and families you have named. It is not deployed yet and has no songs. See [ROADMAP.md](ROADMAP.md).
 
 ## What is here
 
 | Path | What it is |
 |---|---|
-| `core/` | Game rules in TypeScript: grading a guess, filtering candidates, scoring guesses by expected information, a greedy solver, the daily pick. `core/src/dataset.ts` turns the dataset into game birds and names the habitat and diet categories in plain words |
+| `core/` | Game rules in TypeScript: grading a guess, filtering candidates, scoring guesses by expected information, a greedy solver, the daily pick. `core/src/lesson.ts` finds a bird's nearest relatives and what the data says separates them. `core/src/dataset.ts` turns the dataset into game birds and names the habitat and diet categories in plain words |
 | `cli/` | The game in a terminal, built on `core/` |
-| `web/` | The web app: Vite, React and TypeScript, built on `core/` |
+| `web/` | The web app: Vite, React and TypeScript, built on `core/`. Pages: today's bird, review (`#/review`), progress (`#/progress`), credits (`#/credits`) |
 | `data/birds.json` | 677 North American breeding birds with taxonomy, measured traits and a difficulty tier, built by the pipeline. `data/birds.meta.json` holds the sources and licences |
 | `data/photos.json` | One openly licensed photo for each of 460 birds: address, licence, credit and source page. No image files are in the repo |
 | `e2e/` | End-to-end tests: a real browser against the built app |
@@ -51,6 +51,12 @@ Each bird has a difficulty tier from how widely the Breeding Bird Survey records
 ## How clues are scored
 
 A guess splits the remaining birds into groups that would produce the same feedback. The more even the split, the more a guess tells you. `expectedBits` measures that as Shannon entropy. The solver always plays the highest-scoring guess, and the number of guesses it needs is the puzzle's par. Across all 677 birds par is 3 for most, 4 for 123 and 5 for one. The test suite fails if any bird cannot be solved within six guesses, so every daily puzzle is solvable by construction.
+
+## Learning
+
+When a round ends, the lesson lists up to three birds of the answer's family that are nearest to it in size and bill, and what the data says sets the answer apart from each: measurements, habitat, food, habits, and how widely each is recorded. A relative that would have shown every tile green is flagged. The dataset has no plumage or voice, so the lesson does not claim two birds look alike, and it says so when the numbers cannot separate a pair.
+
+A bird you fail to name gets a review card, due the next day. Review shows its photo and facts and asks which of four related birds it is. A right answer makes the card wait longer (3, 7, 14, then 30 days) and a fifth right answer retires it; a wrong answer starts it again. Picking the wrong bird records the pair, and each recorded pair has a drill of short questions. Three right in a row settles a pair. All of this is kept on your device.
 
 ## Credits
 
