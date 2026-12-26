@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import records from "../../data/birds.json";
 import meta from "../../data/birds.meta.json";
-import { BirdRecord, DIETS, HABITATS, birds, formatMass, inTiers, toBird } from "../src/dataset";
+import { BirdRecord, DIETS, HABITATS, LIFESTYLES, MIGRATION, birds, formatMass, inTiers, toBird } from "../src/dataset";
 
 /** The pipeline's own tests check the schema in depth. These check what the game relies on. */
 describe("pipeline dataset", () => {
@@ -37,7 +37,14 @@ describe("game birds", () => {
 
   it("maps the dataset's fields, with diet taken from the trophic niche", () => {
     const record = (records as BirdRecord[]).find((r) => r.common === "Osprey")!;
-    expect(toBird(record)).toEqual({ id: "osprey", common: "Osprey", scientific: "Pandion haliaetus", order: "Accipitriformes", family: "Pandionidae", massG: record.massG, beakMm: record.beakMm, habitat: record.habitat, diet: "Aquatic predator", tier: record.tier });
+    expect(toBird(record)).toEqual({ id: "osprey", common: "Osprey", scientific: "Pandion haliaetus", order: "Accipitriformes", family: "Pandionidae", massG: record.massG, beakMm: record.beakMm, habitat: record.habitat, diet: "Aquatic predator", tier: record.tier, wingMm: record.wingMm, tailMm: record.tailMm, tarsusMm: record.tarsusMm, lifestyle: "Aerial", migration: 3, routeShare: record.routeShare });
+  });
+
+  it("has words for every lifestyle and migration class in the dataset", () => {
+    for (const r of records as BirdRecord[]) {
+      expect(LIFESTYLES[r.lifestyle!], r.common).toBeTruthy();
+      expect(MIGRATION[r.migration!], r.common).toBeTruthy();
+    }
   });
 
   it("refuses a record with a missing or unknown category instead of guessing", () => {

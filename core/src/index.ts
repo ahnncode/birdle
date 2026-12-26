@@ -17,6 +17,17 @@ export interface Bird {
   /** Main plumage colours. Absent until a colour source is cleared, see NEEDS-PAUL. */
   colors?: string[];
   tier?: Tier;
+  /** Other measurements and habits, used by the lesson to tell similar birds apart. Not graded. */
+  wingMm?: number;
+  tailMm?: number;
+  /** Tarsus: the lower leg. */
+  tarsusMm?: number;
+  /** AVONET's primary lifestyle, a key of LIFESTYLES. */
+  lifestyle?: string;
+  /** AVONET's migration class: 1 sedentary, 2 partly migratory, 3 migratory. */
+  migration?: number;
+  /** Share of Breeding Bird Survey routes that recorded the species since 2015, from 0 to 1. */
+  routeShare?: number;
 }
 
 export type Match = "exact" | "close" | "miss";

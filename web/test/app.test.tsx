@@ -48,7 +48,7 @@ function setup(answer = "Blue Jay") {
   return { user, guess };
 }
 
-const rows = () => screen.queryAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+const rows = () => [...document.querySelectorAll(".guess h3")].map((h) => h.textContent);
 
 describe("daily puzzle", () => {
   it("offers matching birds as you type and takes a guess on Enter", async () => {
@@ -75,7 +75,7 @@ describe("daily puzzle", () => {
   it("shows five tiles per guess, each saying its result in words", async () => {
     const { guess } = setup("Common Raven");
     await guess("american crow");
-    const row = screen.getByRole("heading", { level: 3 }).closest("li")!;
+    const row = document.querySelector(".guess")! as HTMLElement;
     const tiles = within(row).getAllByRole("listitem").map((t) => t.textContent);
     expect(tiles).toHaveLength(5);
     expect(tiles[0]).toBe("Family✓: matchsame genus (Corvus)");
@@ -170,6 +170,33 @@ describe("when the game is over", () => {
     render(<Share text="Birdle" copy={() => Promise.reject(new Error("denied"))} />);
     await userEvent.setup().click(screen.getByRole("button", { name: "Copy result" }));
     expect(screen.getByRole("status").textContent).toBe("Could not copy. Select the text above instead.");
+  });
+
+  it("teaches the bird's nearest relatives and what the data says sets it apart", async () => {
+    const { guess } = setup("Lesser Scaup");
+    await guess("lesser scaup");
+    const lesson = screen.getByRole("region", { name: "Birds to tell it from" });
+    expect(lesson.textContent).toContain("among the 49 birds of its family (Anatidae) in Birdle");
+    const greater = within(lesson).getByRole("heading", { level: 4, name: "Greater Scaup (Aythya marila)" }).closest("li")!;
+    expect(greater.textContent).toContain("A guess of Greater Scaup shows every tile green");
+    expect(greater.textContent).toMatch(/Much more widespread: recorded on \d+% of breeding-season survey routes/);
+    const redhead = within(lesson).getByRole("heading", { level: 4, name: /^Redhead/ }).closest("li")!;
+    expect(redhead.textContent).toContain("The Lesser Scaup against the Redhead:");
+    expect(within(redhead).getAllByRole("listitem").map((li) => li.textContent)).toContain("Food: aquatic animals, against water plants.");
+    expect(redhead.textContent).not.toContain("every tile green");
+    expect(lesson.textContent).toContain("Birdle has no plumage or voice data yet");
+  });
+
+  it("shows a relative's photo with its credit, and says so when a bird has no relative to compare", async () => {
+    const { guess } = setup("Mottled Duck");
+    await guess("mottled duck");
+    const lesson = screen.getByRole("region", { name: "Birds to tell it from" });
+    const img = await within(lesson).findByRole("img", { name: "Mallard" });
+    expect(img.closest("figure")!.textContent).toContain("Photo: Sam Teal, no rights reserved (CC0), via iNaturalist");
+    cleanup();
+    const second = setup("Osprey");
+    await second.guess("osprey");
+    expect(screen.getByRole("region", { name: "Birds to tell it from" }).textContent).toBe("Birds to tell it fromThe Osprey is the only bird of its family (Pandionidae) in Birdle, so there is no close relative to compare it with.");
   });
 
   it("shows the player's record, with numbers in text", async () => {

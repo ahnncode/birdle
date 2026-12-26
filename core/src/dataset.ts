@@ -15,6 +15,11 @@ export interface BirdRecord {
   trophicNiche: string | null;
   routeShare: number;
   tier: string;
+  wingMm?: number;
+  tailMm?: number;
+  tarsusMm?: number;
+  lifestyle?: string | null;
+  migration?: number | null;
 }
 
 export interface Category {
@@ -59,6 +64,22 @@ export const DIETS: Record<string, Category> = {
   Omnivore: { label: "Mixed", about: "A mix, with no one kind of food making up most of the diet." },
 };
 
+/** AVONET's primary lifestyles, as a phrase that completes "It ...". In our own words. */
+export const LIFESTYLES: Record<string, string> = {
+  Aerial: "spends much of its time in the air and feeds on the wing",
+  Terrestrial: "spends most of its time on the ground",
+  Insessorial: "spends most of its time perched, in trees, bushes or on posts and wires",
+  Aquatic: "spends much of its time on the water and feeds while swimming or diving",
+  Generalist: "divides its time between the ground, perches, water and the air",
+};
+
+/** AVONET's migration classes, as a phrase that completes "It ...". They describe the species across its whole range. */
+export const MIGRATION: Record<number, string> = {
+  1: "stays put all year",
+  2: "partly migrates: some birds move, or move only a short way",
+  3: "migrates long distances",
+};
+
 const TIERS: readonly string[] = ["backyard", "regional", "expert"];
 
 /** Turn one dataset record into a game bird. Throws on a record the game cannot grade, instead of guessing. */
@@ -77,6 +98,12 @@ export function toBird(r: BirdRecord): Bird {
     habitat: r.habitat,
     diet: r.trophicNiche,
     tier: r.tier as Tier,
+    wingMm: r.wingMm,
+    tailMm: r.tailMm,
+    tarsusMm: r.tarsusMm,
+    lifestyle: r.lifestyle ?? undefined,
+    migration: r.migration ?? undefined,
+    routeShare: r.routeShare,
   };
 }
 

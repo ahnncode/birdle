@@ -3,7 +3,7 @@ import meta from "../../data/birds.meta.json";
 import { MAX_GUESSES, Solver, compare } from "../../core/src/index";
 import { birds, inTiers } from "../../core/src/dataset";
 import { findBird, normalise, searchBirds } from "../../core/src/search";
-import { answerLines, creditText, guessLines, playGame } from "../game";
+import { answerLines, creditText, guessLines, lessonLines, playGame } from "../game";
 import { parseArgs } from "../args";
 
 const get = (common: string) => birds.find((b) => b.common === common)!;
@@ -105,6 +105,25 @@ describe("describing a guess", () => {
     expect(text).toContain("Osprey (Pandion haliaetus)");
     expect(text).toContain("Pandionidae, Accipitriformes");
     expect(text).toMatch(/Diet +Aquatic animals\. Mostly animals caught in or at the water/);
+  });
+});
+
+describe("the lesson at the end", () => {
+  it("lists the nearest relatives with what sets the answer apart", () => {
+    const lines = lessonLines(get("Lesser Scaup"), birds);
+    expect(lines[0]).toBe("Birds to tell it from, and how it differs from each:");
+    expect(lines).toContain("   Greater Scaup (Aythya marila). The five clues cannot tell these two apart");
+    expect(lines).toContain("      Food: aquatic animals, against water plants.");
+  });
+
+  it("says so when the bird is alone in its family", () => {
+    expect(lessonLines(get("Osprey"), birds)).toEqual(["The Osprey is the only bird of its family (Pandionidae) in Birdle."]);
+  });
+
+  it("is shown when a game ends", async () => {
+    const { text } = await play("Lesser Scaup", ["lesser scaup"]);
+    expect(text).toContain("Birds to tell it from");
+    expect(text).toContain("Greater Scaup (Aythya marila)");
   });
 });
 

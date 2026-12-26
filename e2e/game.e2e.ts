@@ -58,17 +58,22 @@ test("a won game shows the photo with its credit, a result to copy and the recor
   const answer = await loseAndLearn(page);
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  outside.length = 0;
 
   await guess(page, answer);
   await expect(page.getByRole("heading", { level: 2, name: "Solved in 1 of 6" })).toBeVisible();
   await expect(page.getByText(/Par for this bird is \d/)).toBeVisible();
 
-  const photo = page.getByRole("figure");
+  const photo = page.getByRole("figure").first();
   await expect(photo.getByRole("img", { name: answer })).toBeVisible();
   await expect(photo).toContainText(/Photo: .*(CC BY|CC BY-SA|CC0)\), via iNaturalist/);
   await expect(photo.getByRole("link", { name: "iNaturalist" })).toHaveAttribute("href", /^https:\/\/www\.inaturalist\.org\/photos\/\d+$/);
-  expect(outside.length).toBe(1);
+  // The only requests to other sites are photos: the bird's, and its relatives' in the lesson.
+  expect(outside.length).toBeGreaterThanOrEqual(1);
+  expect(new Set(outside).size).toBeLessThanOrEqual(4);
+  for (const url of outside) expect(url).toMatch(/^https:\/\/inaturalist-open-data\.s3\.amazonaws\.com\/photos\/\d+\/medium\.(jpe?g|png)$/i);
+
+  const lesson = page.getByRole("region", { name: "Birds to tell it from" });
+  await expect(lesson.locator(".similar > li").first()).toContainText(`The ${answer} against the `);
 
   if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: "Copy result" }).click();

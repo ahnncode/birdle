@@ -26,9 +26,9 @@ export const loadPhotos = (): Promise<PhotoManifest> => import("../../data/photo
 
 /**
  * The bird's photo with its credit. The credit is part of the figure, so the photo is never shown without it.
- * Shows nothing if the bird has no photo or the image does not load.
+ * Shows nothing if the bird has no photo or the image does not load. `alt` replaces the bird's name where naming it would give a quiz away.
  */
-export function Photo({ bird, load = loadPhotos }: { bird: Bird; load?: () => Promise<PhotoManifest> }) {
+export function Photo({ bird, load = loadPhotos, alt = bird.common, small = false }: { bird: Bird; load?: () => Promise<PhotoManifest>; /** Words for the image. A quiz passes words that do not name the bird. */ alt?: string; small?: boolean }) {
   const [photo, setPhoto] = useState<PhotoEntry>();
   const [manifest, setManifest] = useState<PhotoManifest>();
   const [failed, setFailed] = useState(false);
@@ -50,8 +50,8 @@ export function Photo({ bird, load = loadPhotos }: { bird: Bird; load?: () => Pr
 
   if (!photo || !manifest || failed) return null;
   return (
-    <figure className="photo">
-      <img src={photo.url} alt={`${bird.common}`} width={photo.width} height={photo.height} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
+    <figure className={small ? "photo small" : "photo"}>
+      <img src={photo.url} alt={alt} width={photo.width} height={photo.height} loading="lazy" referrerPolicy="no-referrer" onError={() => setFailed(true)} />
       <figcaption>
         Photo: {photo.credit}, via <a href={photo.page}>{manifest.sourceName}</a>. The licence is linked from the photo's page.
       </figcaption>

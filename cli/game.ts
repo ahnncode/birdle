@@ -1,6 +1,7 @@
 /** The command-line game. Everything here is plain functions over text, so the tests can play whole games without a terminal. */
 import { Bird, Feedback, MAX_GUESSES, Solver, compare, remaining, shareGrid } from "../core/src/index";
 import { CLUE_HELP, creditLines, describeAnswer, describeTiles } from "../core/src/describe";
+import { NO_DIFFERENCE, lesson } from "../core/src/lesson";
 import { findBird } from "../core/src/search";
 
 const SQUARE = { exact: "🟩", close: "🟨", miss: "⬛" } as const;
@@ -18,6 +19,19 @@ export function guessLines(n: number, guess: Bird, f: Feedback): string[] {
 export function answerLines(answer: Bird): string[] {
   const a = describeAnswer(answer);
   return [a.title, `   ${a.taxonomy}`, ...a.facts.map((f) => `   ${f.name.padEnd(9)}${f.value}${f.about ? `. ${f.about}` : ""}`)];
+}
+
+/** The lesson: the answer's nearest relatives and what the data says sets it apart from each. */
+export function lessonLines(answer: Bird, birds: Bird[]): string[] {
+  const { similar } = lesson(answer, birds);
+  if (!similar.length) return [`The ${answer.common} is the only bird of its family (${answer.family}) in Birdle.`];
+  return [
+    "Birds to tell it from, and how it differs from each:",
+    ...similar.flatMap((s) => [
+      `   ${s.bird.common} (${s.bird.scientific})${s.sameTiles ? ". The five clues cannot tell these two apart" : ""}`,
+      ...(s.differences.length ? s.differences.map((d) => `      ${d.text}`) : [`      ${NO_DIFFERENCE}`]),
+    ]),
+  ];
 }
 
 export const HELP = [
@@ -60,6 +74,8 @@ export async function playGame({ birds, pool, answer, solver, par, credits, ask,
       write(outcome === "won" ? `Solved in ${history.length} of ${MAX_GUESSES}. Par was ${par}.` : `Out of guesses. Par was ${par}.`);
       write("");
       answerLines(answer).forEach(write);
+      write("");
+      lessonLines(answer, birds).forEach(write);
       write("");
       write(shareGrid(history.map((h) => h.feedback)));
       write("");
