@@ -7,7 +7,7 @@ Done: all four Week 3 items.
 - Mixed-up pairs and drills. A wrong pick in review records the pair, and so does a daily guess that matched the answer on every tile. Each pair has a drill: a photo of each bird that has one, then one question per measured difference ("Which is the heavier bird?"). Three right in a row settles the pair; a new mix-up reopens it.
 - Progress (`#/progress`): birds named of the 374 daily birds, families met of 59, the review list with due dates, pairs mixed up, and each family with the birds named in it.
 - Each finished day now saves its answer, so the record no longer depends on how the daily bird is drawn.
-- Tests: 134 unit and component tests (was 96), 12 browser runs (was 10), including a three-day run through losing, reviewing wrongly, drilling and reviewing rightly.
+- Tests: 134 unit and component tests (was 84), 12 browser runs (was 10), including a three-day run through losing, reviewing wrongly, drilling and reviewing rightly.
 
 Learned:
 - "Look-alike" is not something this dataset can say. Nearest by family, size and bill gives sensible company for most birds (Lesser Scaup: Ring-necked Duck, Greater Scaup, Redhead; Song Sparrow: Lincoln's, Swamp, White-throated) and misses pairs birders know by eye: Cooper's Hawk is not offered Sharp-shinned Hawk, which weighs a third as much, and Downy Woodpecker is offered Ladder-backed and Nuttall's before Hairy. The page says "nearest relatives", not look-alikes.
