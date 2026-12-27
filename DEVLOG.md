@@ -1,5 +1,20 @@
 # Dev log
 
+## 2026-12-27
+Done, at Paul's request, to get the repo ready for him to lead:
+- Paul set the direction: a learning platform about birds, with the logic puzzle as the centrepiece and a connection to Merlin Bird ID. ROADMAP is reorganised around that. The lists under it are a starting point for him to change.
+- The daily unattended build is paused.
+- MIT licence added for the code. Data and photos keep their own terms.
+- `docs/architecture.md`: where everything is, the two ideas the rules rest on, and how to run with no internet.
+- Checked with the network cut off: 141 unit tests, 12 browser tests, 74 pipeline tests and the build all pass. The browser tests can use an installed Chrome (`PW_CHANNEL=chrome npm run e2e`) where Playwright cannot download its own.
+
+Learned:
+- One browser test (the won game, desktop) failed once in about 15 full runs and never again, online or offline. Not explained. It happened while a stray server from an interrupted run was still alive, so load is the likely cause.
+- A search found no public Merlin interface for other apps. That is a search result, not a reading of Cornell's terms.
+
+Next:
+- Paul picks the first milestone. Flock Logic's model and solver is the natural start.
+
 ## 2026-12-26 (session 5)
 Done: all four Week 3 items.
 - Post-game lesson, in the web app and the terminal game. `core/src/lesson.ts` picks up to three birds of the answer's family nearest to it (mass and bill counted in the game's own "close" thresholds, with a little added for a different genus, habitat or diet, and for rarities) and lists what separates the answer from each: mass, bill, wing, tail and leg length where the gap is worth saying, habitat, food, AVONET's lifestyle and migration classes, and the share of survey routes. A relative that would show every tile green is flagged. Relatives with a photo show it, credited.

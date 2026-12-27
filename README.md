@@ -18,6 +18,7 @@ You get six guesses to name the bird of the day. Each guess is graded on five cl
 | `data/photos.json` | One openly licensed photo for each of 460 birds: address, licence, credit and source page. No image files are in the repo |
 | `e2e/` | End-to-end tests: a real browser against the built app |
 | `pipeline/` | Python data pipeline: fetch, parse, join, tier, validate, export, and the photo lookup. See [pipeline/README.md](pipeline/README.md) |
+| `docs/architecture.md` | How the code is laid out, where to start reading, and how to run it with no internet |
 | `docs/data-sources.md` | Licence review of every data, photo and audio source considered |
 
 ## Run it
@@ -64,3 +65,7 @@ A bird you fail to name gets a review card, due the next day; a bird you name on
 Data: species list and taxonomy from the USGS North American Breeding Bird Survey Dataset, 2026 release (CC0 1.0, https://doi.org/10.5066/P144YU3S). Difficulty tiers are computed by us from the same release's route counts. Traits from AVONET, Tobias et al. 2022, Ecology Letters 25: 581-597 (CC BY 4.0, https://doi.org/10.1111/ele.13898); we selected species and renamed fields. Photos are by iNaturalist contributors under CC0, CC BY or CC BY-SA; each is credited under the photo and on the app's credits page, and listed in `data/photos.json`. Birdle is not affiliated with iNaturalist. Full terms are in [docs/data-sources.md](docs/data-sources.md).
 
 Built by Paul with Claude (Anthropic) as a coding collaborator.
+
+## Licence
+
+The code is under the MIT licence, see [LICENSE](LICENSE). The data and photos keep their own terms, listed above and in [docs/data-sources.md](docs/data-sources.md).

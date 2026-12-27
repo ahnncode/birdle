@@ -1,6 +1,7 @@
 {
   "name": "birdle",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "test": "vitest run",

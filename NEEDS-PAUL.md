@@ -30,3 +30,9 @@ Added 2026-12-26:
 - [x] **Which birds go to review:** answered 2026-12-26. A bird named only on the sixth guess now goes to review too, one step along (due in 3 days). Birds named in five or fewer do not.
 - [x] **English family names:** answered 2026-12-26. Written by hand, shown beside the scientific name (`core/src/families.ts`).
 - [ ] **Confusion pairs, please check the draft:** you said yes to a hand-made list. `data/confusion-pairs.draft.json` has 60 pairs among the daily birds (Cooper's and Sharp-shinned Hawk, Downy and Hairy Woodpecker, and so on), each with a short note on why they are confused. It is from my general knowledge, not a source, and the game does not use it yet. Delete or fix what you disagree with, or tell me which to drop or add, and say when it is good. I then move the pairs to `data/confusion-pairs.json`, and the lesson and review put a bird's partner first. The code for that is in and tested.
+
+Added 2026-12-27:
+
+- [ ] **Merlin Bird ID, what "connect" means:** you want Birdle to connect to Merlin. Merlin is the Cornell Lab's app. I found no public way for another app to use its identification or its data, and the licence review already rules out Cornell's photos, sounds and bird lists (`docs/data-sources.md`). What is possible without permission is a plain link: "Look this bird up in Merlin" or on All About Birds, from the bird's page and the lesson. Anything deeper (their sound ID, their photos, importing a life list) means asking the Cornell Lab, which is yours to do. Say whether a link is what you had in mind.
+- [ ] **Licence:** I added the MIT licence at your request to get the repo ready, with the copyright line "Paul (ahnncode)". Put your full name there if you want it, or say if you would rather have a different licence.
+- [ ] **Daily build:** paused on 2026-12-27 so that the repo changes only when you are working on it. Say if you want it back.
