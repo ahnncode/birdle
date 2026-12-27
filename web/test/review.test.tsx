@@ -146,9 +146,9 @@ describe("drills", () => {
 
 describe("progress", () => {
   const days = [
-    { date: "2026-12-23", answer: "mallard", result: "won" as const },
-    { date: "2026-12-24", answer: "osprey", result: "lost" as const },
-    { date: "2026-12-25", answer: "lesser-scaup", result: "won" as const },
+    { date: "2026-12-23", answer: "mallard", result: "won" as const, guesses: 3 },
+    { date: "2026-12-24", answer: "osprey", result: "lost" as const, guesses: 6 },
+    { date: "2026-12-25", answer: "lesser-scaup", result: "won" as const, guesses: 2 },
   ];
 
   it("counts a bird as named after a daily win or a right answer in review", () => {
@@ -187,7 +187,7 @@ describe("progress", () => {
     const mixed = within(screen.getByRole("region", { name: "Pairs you have mixed up" })).getAllByRole("listitem").map((li) => li.textContent);
     expect(mixed).toEqual(["Mallard and Mottled Duck 2 times, still to drill", "Downy Woodpecker and Hairy Woodpecker once, settled by drilling"]);
     const fams = screen.getByRole("region", { name: "Families" });
-    expect(fams.textContent).toMatch(/Anatidae \d of \d+ namedMallard, Lesser Scaup/);
+    expect(fams.textContent).toMatch(/Ducks, geese and swans \(Anatidae\) \d of \d+ namedMallard, Lesser Scaup/);
     expect(fams.textContent).toContain(`${families - 3} families still to meet`);
   });
 
@@ -255,16 +255,42 @@ describe("the app keeps what you are learning", () => {
     expect(saved.cards).toEqual({});
   });
 
+  it("puts a bird named only on the last guess on the review list, due in 3 days", async () => {
+    const store = memory();
+    render(<App date={DAY} store={store} loadPhotos={loadPhotos} />);
+    const user = userEvent.setup();
+    for (const b of wrongSix.slice(0, 5)) await user.type(screen.getByRole("combobox"), `${b.scientific}{Enter}`);
+    expect(store.data[LEARNING_KEY]).toBeUndefined();
+    await user.type(screen.getByRole("combobox"), `${answer.scientific}{Enter}`);
+    expect(screen.getByRole("heading", { level: 2, name: "Solved in 6 of 6" })).toBeTruthy();
+    expect(JSON.parse(store.data[LEARNING_KEY]).cards).toEqual({ [answer.id]: { box: 1, due: "2026-12-29", right: 0, wrong: 0 } });
+    expect(screen.getByText(/on your last guess/).textContent).toBe(`You named the ${answer.common} on your last guess, so it is on your review list and comes back in 3 days.`);
+  });
+
+  it("leaves a bird named in five guesses off the review list", async () => {
+    const store = memory();
+    render(<App date={DAY} store={store} loadPhotos={loadPhotos} />);
+    const user = userEvent.setup();
+    for (const b of wrongSix.slice(0, 4)) await user.type(screen.getByRole("combobox"), `${b.scientific}{Enter}`);
+    await user.type(screen.getByRole("combobox"), `${answer.scientific}{Enter}`);
+    expect(screen.getByRole("heading", { level: 2, name: "Solved in 5 of 6" })).toBeTruthy();
+    expect(store.data[LEARNING_KEY]).toBeUndefined();
+    expect(document.querySelector(".note")).toBeNull();
+  });
+
   it("gives games lost before review existed a card, once", () => {
     const progress = { "2026-12-20": { guesses: ["mallard"], result: "lost" as const, answer: "osprey" }, "2026-12-21": { guesses: ["mallard", "killdeer"], result: "won" as const }, "2026-12-22": { guesses: ["mallard"] } };
     const days = finishedDays(progress);
     expect(days).toEqual([
-      { date: "2026-12-20", answer: "osprey", result: "lost" },
-      { date: "2026-12-21", answer: "killdeer", result: "won" },
+      { date: "2026-12-20", answer: "osprey", result: "lost", guesses: 1 },
+      { date: "2026-12-21", answer: "killdeer", result: "won", guesses: 2 },
     ]);
     const filled = backfill(empty(), days);
     expect(filled.cards).toEqual({ osprey: { box: 0, due: "2026-12-21", right: 0, wrong: 1 } });
     expect(backfill(filled, days)).toBe(filled);
+    // A past win on the last guess gets a card too, one box along.
+    const six = finishedDays({ "2026-12-19": { guesses: ["a", "b", "c", "d", "e", "mallard"], result: "won" as const } });
+    expect(backfill(empty(), six).cards).toEqual({ mallard: { box: 1, due: "2026-12-22", right: 0, wrong: 0 } });
     // A lost day saved without its answer falls back to that day's draw.
     expect(finishedDays({ "2026-12-24": { guesses: ["mallard"], result: "lost" } })[0].answer).toBe(dailyBird(pool, "2026-12-24").id);
   });

@@ -151,3 +151,10 @@ The FAQ, API and credits pages all returned a bot-check page to automated readin
 | Birds of the World | Research and education only. No derivative works, redistribution or commercial use. | https://birdsoftheworld.org/bow/support/bow-terms-of-use |
 
 **What this means for ranges:** there is no open source of range maps among these. Region and season features (Week 5) will have to be built from CC0 survey counts (BBS) or from CC0 and CC BY occurrence datasets on GBIF.
+
+## Written by hand, not from a source
+
+Recorded here so that nobody takes these for sourced data.
+
+- **English family names** (`core/src/families.ts`), added 2026-12-26 at Paul's request. The Breeding Bird Survey list and AVONET give scientific family names only. The 81 English names ("Ducks, geese and swans") are common usage, written by hand. No licence applies. They are shown beside the scientific name, never in place of it.
+- **Confusion pairs** (`data/confusion-pairs.draft.json`, a draft of 60 pairs; `data/confusion-pairs.json`, the approved list, empty until Paul has checked the draft). Pairs of birds that birders mix up by eye, written from general birding knowledge and not copied from any guide or site. The game uses a pair only to choose which birds to compare; everything it then says about the two comes from the dataset. The draft's "why" notes are for the reviewer and are not shown to players.

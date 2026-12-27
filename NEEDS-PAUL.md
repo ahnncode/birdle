@@ -27,6 +27,6 @@ Added 2026-12-25:
 
 Added 2026-12-26:
 
-- [ ] **Which birds go to review:** only birds you fail to name in six guesses get a review card. Say so if a bird you needed five or six guesses for, or took more than par for, should go to review too.
-- [ ] **English family names:** the progress page lists families by scientific name ("Anatidae", with Mallard as an example), because the data has no English family names. I can write the 81 names by hand ("Ducks, geese and swans") from general knowledge, or look for an open source. Say which, or leave it as it is.
-- [ ] **"Nearest relatives" in the lesson:** they are chosen by family, size and bill, because there is no plumage data. That misses some pairs birders mix up by eye (Cooper's and Sharp-shinned Hawk, Downy and Hairy Woodpecker). The colour data in the question above would improve this. Until then, would you like a short hand-made list of classic confusion pairs added on top? If so, send the pairs or tell me to draft a list for you to check.
+- [x] **Which birds go to review:** answered 2026-12-26. A bird named only on the sixth guess now goes to review too, one step along (due in 3 days). Birds named in five or fewer do not.
+- [x] **English family names:** answered 2026-12-26. Written by hand, shown beside the scientific name (`core/src/families.ts`).
+- [ ] **Confusion pairs, please check the draft:** you said yes to a hand-made list. `data/confusion-pairs.draft.json` has 60 pairs among the daily birds (Cooper's and Sharp-shinned Hawk, Downy and Hairy Woodpecker, and so on), each with a short note on why they are confused. It is from my general knowledge, not a source, and the game does not use it yet. Delete or fix what you disagree with, or tell me which to drop or add, and say when it is good. I then move the pairs to `data/confusion-pairs.json`, and the lesson and review put a bird's partner first. The code for that is in and tested.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DRILLED, INTERVALS, LEARNED, LEARNING_KEY, addDays, drill, due, empty, learned, loadLearning, miss, mixUp, nextDue, openPairs, pairIds, pairKey, review, saveLearning } from "../src/learning";
+import { DRILLED, INTERVALS, LEARNED, LEARNING_KEY, addDays, closeCall, drill, due, empty, learned, loadLearning, miss, mixUp, nextDue, openPairs, pairIds, pairKey, review, saveLearning } from "../src/learning";
 
 const DAY = "2026-12-26";
 
@@ -46,6 +46,17 @@ describe("review cards", () => {
     for (let i = 0; i < LEARNED; i++) l = review(l, "osprey", true, "2027-06-01");
     l = miss(l, "osprey", "2027-07-01");
     expect(l.cards.osprey).toEqual({ box: 0, due: "2027-07-02", right: LEARNED, wrong: 2 });
+  });
+
+  it("a bird named on the last guess starts one box along, and a card already in review is left alone", () => {
+    const l = closeCall(empty(), "osprey", DAY);
+    expect(l.cards.osprey).toEqual({ box: 1, due: "2026-12-29", right: 0, wrong: 0 });
+    expect(closeCall(l, "osprey", "2027-01-01")).toBe(l);
+    const missed = miss(empty(), "osprey", DAY);
+    expect(closeCall(missed, "osprey", DAY)).toBe(missed);
+    let known = missed;
+    for (let i = 0; i < LEARNED; i++) known = review(known, "osprey", true, "2027-06-01");
+    expect(closeCall(known, "osprey", "2027-07-01").cards.osprey).toEqual({ box: 1, due: "2027-07-04", right: LEARNED, wrong: 1 });
   });
 
   it("lists due birds longest overdue first, and says when the next is due", () => {

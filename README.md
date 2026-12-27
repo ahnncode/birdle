@@ -14,6 +14,7 @@ You get six guesses to name the bird of the day. Each guess is graded on five cl
 | `cli/` | The game in a terminal, built on `core/` |
 | `web/` | The web app: Vite, React and TypeScript, built on `core/`. Pages: today's bird, review (`#/review`), progress (`#/progress`), credits (`#/credits`) |
 | `data/birds.json` | 677 North American breeding birds with taxonomy, measured traits and a difficulty tier, built by the pipeline. `data/birds.meta.json` holds the sources and licences |
+| `data/confusion-pairs.json` | Pairs of birds commonly mixed up by eye, hand-written and approved by Paul; the lesson compares these first. Empty for now: `confusion-pairs.draft.json` is the draft awaiting his check |
 | `data/photos.json` | One openly licensed photo for each of 460 birds: address, licence, credit and source page. No image files are in the repo |
 | `e2e/` | End-to-end tests: a real browser against the built app |
 | `pipeline/` | Python data pipeline: fetch, parse, join, tier, validate, export, and the photo lookup. See [pipeline/README.md](pipeline/README.md) |
@@ -56,7 +57,7 @@ A guess splits the remaining birds into groups that would produce the same feedb
 
 When a round ends, the lesson lists up to three birds of the answer's family that are nearest to it in size and bill, and what the data says sets the answer apart from each: measurements, habitat, food, habits, and how widely each is recorded. A relative that would have shown every tile green is flagged. The dataset has no plumage or voice, so the lesson does not claim two birds look alike, and it says so when the numbers cannot separate a pair.
 
-A bird you fail to name gets a review card, due the next day. Review shows its photo and facts and asks which of four related birds it is. A right answer makes the card wait longer (3, 7, 14, then 30 days) and a fifth right answer retires it; a wrong answer starts it again. Picking the wrong bird records the pair, and each recorded pair has a drill of short questions. Three right in a row settles a pair. All of this is kept on your device.
+A bird you fail to name gets a review card, due the next day; a bird you name only on the last guess gets one due in three days. Review shows its photo and facts and asks which of four related birds it is. A right answer makes the card wait longer (3, 7, 14, then 30 days) and a fifth right answer retires it; a wrong answer starts it again. Picking the wrong bird records the pair, and each recorded pair has a drill of short questions. Three right in a row settles a pair. All of this is kept on your device.
 
 ## Credits
 

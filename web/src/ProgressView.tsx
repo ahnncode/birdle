@@ -1,4 +1,5 @@
 import type { Bird } from "../../core/src/index";
+import { familyName } from "../../core/src/families";
 import { DRILLED, INTERVALS, LEARNED, Learning, pairIds } from "./learning";
 import { longDay } from "./Review";
 
@@ -7,6 +8,8 @@ export interface FinishedDay {
   /** Id of that day's bird. */
   answer: string;
   result: "won" | "lost";
+  /** How many guesses the day took. */
+  guesses: number;
 }
 
 interface Props {
@@ -151,7 +154,7 @@ export function ProgressView({ birds, pool, days, learning, today }: Props) {
           <ul className="families">
             {met.map((r) => (
               <li key={r.family}>
-                <strong>{r.family}</strong>{" "}
+                <strong>{familyName(r.family)}</strong> <i>({r.family})</i>{" "}
                 <span>
                   {r.named.length} of {r.total} named
                 </span>
@@ -168,7 +171,7 @@ export function ProgressView({ birds, pool, days, learning, today }: Props) {
             <ul className="families">
               {unmet.map((r) => (
                 <li key={r.family}>
-                  <strong>{r.family}</strong>{" "}
+                  <strong>{familyName(r.family)}</strong> <i>({r.family})</i>{" "}
                   <span>
                     {r.total} {r.total === 1 ? "bird" : "birds"}
                     {r.total === 1 ? `: ${r.example.common}` : `, such as ${r.example.common}`}

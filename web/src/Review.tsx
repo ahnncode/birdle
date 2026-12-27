@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { Bird } from "../../core/src/index";
 import { describeAnswer } from "../../core/src/describe";
+import { familyName } from "../../core/src/families";
 import { Difference, NO_DIFFERENCE, choices, differences } from "../../core/src/lesson";
 import { DRILLED, LEARNED, Learning, drill, due, mixUp, nextDue, openPairs, pairIds, pairKey, review } from "./learning";
 import { Photo, PhotoManifest, loadPhotos as defaultLoad } from "./Photo";
@@ -25,7 +26,9 @@ function Facts({ bird }: { bird: Bird }) {
     <dl className="facts">
       <div>
         <dt>Family</dt>
-        <dd>{a.taxonomy}</dd>
+        <dd>
+          {a.taxonomy} ({familyName(bird.family)})
+        </dd>
       </div>
       {a.facts.map((f) => (
         <div key={f.name}>

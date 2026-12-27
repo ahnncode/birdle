@@ -1,0 +1,306 @@
+{
+  "status": "draft",
+  "note": "Draft for Paul to check. Written from general birding knowledge, not from a data source. Not used by the game until a pair is moved to confusion-pairs.json. The 'why' column is for the reviewer and is never shown to players: the game shows only differences computed from the dataset. Delete or correct any pair you disagree with.",
+  "pairs": [
+    {
+      "a": "Cooper's Hawk",
+      "b": "Sharp-shinned Hawk",
+      "why": "Near-identical plumage; size and tail shape differ"
+    },
+    {
+      "a": "Downy Woodpecker",
+      "b": "Hairy Woodpecker",
+      "why": "Near-identical plumage; size and bill length differ"
+    },
+    {
+      "a": "House Finch",
+      "b": "Purple Finch",
+      "why": "Red males and streaky females"
+    },
+    {
+      "a": "Purple Finch",
+      "b": "Cassin's Finch",
+      "why": "Red males and streaky females"
+    },
+    {
+      "a": "American Crow",
+      "b": "Fish Crow",
+      "why": "All black; told mainly by voice"
+    },
+    {
+      "a": "American Crow",
+      "b": "Common Raven",
+      "why": "All black; size, bill and tail shape differ"
+    },
+    {
+      "a": "Common Raven",
+      "b": "Chihuahuan Raven",
+      "why": "All black; size and range differ"
+    },
+    {
+      "a": "Black-capped Chickadee",
+      "b": "Carolina Chickadee",
+      "why": "Near-identical; told by voice and range"
+    },
+    {
+      "a": "Eastern Meadowlark",
+      "b": "Western Meadowlark",
+      "why": "Near-identical; told by voice"
+    },
+    {
+      "a": "Greater Yellowlegs",
+      "b": "Lesser Yellowlegs",
+      "why": "Same pattern; size and bill length differ"
+    },
+    {
+      "a": "Common Tern",
+      "b": "Forster's Tern",
+      "why": "Similar medium-sized terns"
+    },
+    {
+      "a": "Song Sparrow",
+      "b": "Lincoln's Sparrow",
+      "why": "Streaked sparrows"
+    },
+    {
+      "a": "Song Sparrow",
+      "b": "Savannah Sparrow",
+      "why": "Streaked sparrows"
+    },
+    {
+      "a": "Chipping Sparrow",
+      "b": "Clay-colored Sparrow",
+      "why": "Small plain-breasted sparrows"
+    },
+    {
+      "a": "Eastern Wood-Pewee",
+      "b": "Western Wood-Pewee",
+      "why": "Near-identical; told by voice and range"
+    },
+    {
+      "a": "Eastern Wood-Pewee",
+      "b": "Eastern Phoebe",
+      "why": "Plain grey-brown flycatchers"
+    },
+    {
+      "a": "Willow Flycatcher",
+      "b": "Alder Flycatcher",
+      "why": "Near-identical; told by voice"
+    },
+    {
+      "a": "Hammond's Flycatcher",
+      "b": "Dusky Flycatcher",
+      "why": "Near-identical small flycatchers"
+    },
+    {
+      "a": "Red-tailed Hawk",
+      "b": "Red-shouldered Hawk",
+      "why": "Soaring hawks of similar shape"
+    },
+    {
+      "a": "Red-shouldered Hawk",
+      "b": "Broad-winged Hawk",
+      "why": "Woodland hawks with banded tails"
+    },
+    {
+      "a": "Turkey Vulture",
+      "b": "Black Vulture",
+      "why": "Large dark soaring birds"
+    },
+    {
+      "a": "Bald Eagle",
+      "b": "Golden Eagle",
+      "why": "Young Bald Eagles are dark like Golden Eagles"
+    },
+    {
+      "a": "Snowy Egret",
+      "b": "Great Egret",
+      "why": "White herons; size differs"
+    },
+    {
+      "a": "Horned Grebe",
+      "b": "Eared Grebe",
+      "why": "Similar small grebes, above all in winter"
+    },
+    {
+      "a": "Ring-billed Gull",
+      "b": "Herring Gull",
+      "why": "Grey-backed gulls; size differs"
+    },
+    {
+      "a": "Mourning Dove",
+      "b": "Eurasian Collared-Dove",
+      "why": "Pale brown doves"
+    },
+    {
+      "a": "Ruby-throated Hummingbird",
+      "b": "Black-chinned Hummingbird",
+      "why": "Females near-identical"
+    },
+    {
+      "a": "Tree Swallow",
+      "b": "Violet-green Swallow",
+      "why": "Dark above, white below"
+    },
+    {
+      "a": "Bank Swallow",
+      "b": "Northern Rough-winged Swallow",
+      "why": "Brown swallows"
+    },
+    {
+      "a": "Hermit Thrush",
+      "b": "Swainson's Thrush",
+      "why": "Spotted brown thrushes"
+    },
+    {
+      "a": "Great-tailed Grackle",
+      "b": "Boat-tailed Grackle",
+      "why": "Large long-tailed grackles"
+    },
+    {
+      "a": "Brewer's Blackbird",
+      "b": "Rusty Blackbird",
+      "why": "Similar blackbirds"
+    },
+    {
+      "a": "Baltimore Oriole",
+      "b": "Bullock's Oriole",
+      "why": "Orange orioles; females similar"
+    },
+    {
+      "a": "Scarlet Tanager",
+      "b": "Summer Tanager",
+      "why": "Red males and yellowish females"
+    },
+    {
+      "a": "Indigo Bunting",
+      "b": "Blue Grosbeak",
+      "why": "Blue males; size and bill differ"
+    },
+    {
+      "a": "Rose-breasted Grosbeak",
+      "b": "Black-headed Grosbeak",
+      "why": "Females near-identical"
+    },
+    {
+      "a": "Eastern Bluebird",
+      "b": "Western Bluebird",
+      "why": "Blue and rust bluebirds"
+    },
+    {
+      "a": "Ruby-crowned Kinglet",
+      "b": "Hutton's Vireo",
+      "why": "Look-alikes from different families"
+    },
+    {
+      "a": "Red-eyed Vireo",
+      "b": "Warbling Vireo",
+      "why": "Plain vireos"
+    },
+    {
+      "a": "Orange-crowned Warbler",
+      "b": "Tennessee Warbler",
+      "why": "Plain greenish warblers"
+    },
+    {
+      "a": "Louisiana Waterthrush",
+      "b": "Northern Waterthrush",
+      "why": "Near-identical streaked warblers"
+    },
+    {
+      "a": "Blue-winged Teal",
+      "b": "Cinnamon Teal",
+      "why": "Females near-identical"
+    },
+    {
+      "a": "Canvasback",
+      "b": "Redhead",
+      "why": "Red-headed, grey-bodied diving ducks"
+    },
+    {
+      "a": "Ring-necked Duck",
+      "b": "Lesser Scaup",
+      "why": "Dark-headed diving ducks"
+    },
+    {
+      "a": "Mallard",
+      "b": "American Black Duck",
+      "why": "Female Mallard resembles Black Duck"
+    },
+    {
+      "a": "American Kestrel",
+      "b": "Merlin",
+      "why": "Small falcons"
+    },
+    {
+      "a": "Peregrine Falcon",
+      "b": "Prairie Falcon",
+      "why": "Large falcons"
+    },
+    {
+      "a": "Carolina Wren",
+      "b": "Bewick's Wren",
+      "why": "Wrens with a white eyebrow"
+    },
+    {
+      "a": "Marsh Wren",
+      "b": "Sedge Wren",
+      "why": "Small wrens of wet places"
+    },
+    {
+      "a": "White-crowned Sparrow",
+      "b": "White-throated Sparrow",
+      "why": "Sparrows with striped crowns"
+    },
+    {
+      "a": "American Goldfinch",
+      "b": "Lesser Goldfinch",
+      "why": "Small yellow finches"
+    },
+    {
+      "a": "Spotted Towhee",
+      "b": "Eastern Towhee",
+      "why": "Once treated as one species"
+    },
+    {
+      "a": "Western Kingbird",
+      "b": "Cassin's Kingbird",
+      "why": "Yellow-bellied kingbirds"
+    },
+    {
+      "a": "Great Crested Flycatcher",
+      "b": "Ash-throated Flycatcher",
+      "why": "Similar crested flycatchers"
+    },
+    {
+      "a": "Black-crowned Night Heron",
+      "b": "Yellow-crowned Night Heron",
+      "why": "Young birds near-identical"
+    },
+    {
+      "a": "California Quail",
+      "b": "Gambel's Quail",
+      "why": "Plumed quail"
+    },
+    {
+      "a": "Black-billed Cuckoo",
+      "b": "Yellow-billed Cuckoo",
+      "why": "Slim brown-and-white cuckoos"
+    },
+    {
+      "a": "Cedar Waxwing",
+      "b": "Bohemian Waxwing",
+      "why": "Crested waxwings"
+    },
+    {
+      "a": "Yellow-bellied Sapsucker",
+      "b": "Red-naped Sapsucker",
+      "why": "Once treated as one species"
+    },
+    {
+      "a": "Red-bellied Woodpecker",
+      "b": "Golden-fronted Woodpecker",
+      "why": "Barred-backed woodpeckers"
+    }
+  ]
+}

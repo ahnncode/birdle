@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Bird, MAX_GUESSES, Solver, shareText } from "../../core/src/index";
 import { describeAnswer } from "../../core/src/describe";
+import { familyName } from "../../core/src/families";
 import { Lesson } from "./Lesson";
 import { Photo, PhotoManifest } from "./Photo";
 import type { Stats } from "./progress";
@@ -36,7 +37,10 @@ export function Result({ game, birds, pool, date, stats, loadPhotos }: Props) {
       <Photo bird={game.answer} load={loadPhotos} />
       <dl>
         <dt>Family</dt>
-        <dd>{answer.taxonomy}</dd>
+        <dd>
+          {answer.taxonomy}
+          <span className="about"> {familyName(game.answer.family)}</span>
+        </dd>
         {answer.facts.map((f) => (
           <div key={f.name}>
             <dt>{f.name}</dt>

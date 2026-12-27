@@ -102,9 +102,16 @@ describe("daily puzzle", () => {
     const result = screen.getByRole("region", { name: "Solved in 2 of 6" });
     expect(result.textContent).toContain("Osprey (Pandion haliaetus)");
     expect(result.textContent).toContain("Pandionidae, Accipitriformes");
+    expect(result.textContent).toContain("Pandionidae, Accipitriformes Osprey");
     expect(result.textContent).toContain("Mostly animals caught in or at the water");
     expect(result.textContent).toMatch(/Par for this bird is \d\./);
     expect(within(result).getByLabelText("Your result, without spoilers").textContent).toMatch(/^Birdle 2026-12-25 2\/6\n.*\n🟩🟩🟩🟩🟩$/);
+  });
+
+  it("names the bird's family in English beside its scientific name", async () => {
+    const { guess } = setup("Mallard");
+    await guess("mallard");
+    expect(screen.getByRole("region", { name: "Solved in 1 of 6" }).textContent).toContain("Anatidae, Anseriformes Ducks, geese and swans");
   });
 
   it("is lost after six wrong guesses, and then names the bird", async () => {

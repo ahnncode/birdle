@@ -6,6 +6,7 @@
  */
 import type { Bird } from "./index";
 import { BILL_CLOSE, BILL_EXACT, SIZE_CLOSE, SIZE_EXACT, compare, tiles } from "./index";
+import approved from "../../data/confusion-pairs.json";
 import { DIETS, HABITATS, LIFESTYLES, MIGRATION, formatMass } from "./dataset";
 
 const genus = (b: Bird) => b.scientific.split(" ")[0];
@@ -34,18 +35,34 @@ export function distance(a: Bird, b: Bird): number {
   );
 }
 
+/** A pair birders mix up by eye, by common name. The approved list is `data/confusion-pairs.json`. */
+export interface ConfusionPair {
+  a: string;
+  b: string;
+}
+
+export const CONFUSION_PAIRS: ConfusionPair[] = (approved as { pairs: ConfusionPair[] }).pairs;
+
+/** The birds paired with this one in the list, in list order. They may be of another family. */
+export function partners(bird: Bird, all: Bird[], pairs: ConfusionPair[] = CONFUSION_PAIRS): Bird[] {
+  const names = pairs.flatMap((p) => (p.a === bird.common ? [p.b] : p.b === bird.common ? [p.a] : []));
+  return names.flatMap((n) => all.find((b) => b.common === n) ?? []);
+}
+
 /**
- * Up to three birds of the same family nearest to this one, nearest first. If none is near, the single nearest
- * relative is given, so that every bird with a relative on the list is compared with something. A bird that is
- * the only one of its family gets an empty list.
+ * Up to three birds to compare this one with. First its partners in the approved confusion pairs, then the
+ * birds of its family nearest to it, nearest first. If no relative is near, the single nearest is given, so
+ * that every bird with a relative on the list is compared with something. A bird with no partner that is the
+ * only one of its family gets an empty list.
  */
-export function similarBirds(bird: Bird, all: Bird[]): Bird[] {
+export function similarBirds(bird: Bird, all: Bird[], pairs: ConfusionPair[] = CONFUSION_PAIRS): Bird[] {
+  const known = partners(bird, all, pairs);
   const ranked = all
-    .filter((b) => b.id !== bird.id && b.family === bird.family)
+    .filter((b) => b.id !== bird.id && b.family === bird.family && !known.includes(b))
     .map((b) => ({ b, d: distance(bird, b) }))
     .sort((x, y) => x.d - y.d);
-  const near = ranked.filter((x) => x.d <= SIMILAR_WITHIN).slice(0, MAX_SIMILAR);
-  return (near.length ? near : ranked.slice(0, 1)).map((x) => x.b);
+  const near = ranked.filter((x) => x.d <= SIMILAR_WITHIN);
+  return [...known, ...(near.length || known.length ? near : ranked.slice(0, 1)).map((x) => x.b)].slice(0, MAX_SIMILAR);
 }
 
 export type Trait = "size" | "bill" | "wing" | "tail" | "legs" | "habitat" | "diet" | "lifestyle" | "migration" | "abundance";

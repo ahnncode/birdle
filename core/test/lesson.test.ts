@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { birds } from "../src/dataset";
-import { CHOICES, MAX_SIMILAR, NO_DIFFERENCE, choices, differences, distance, lesson, sameTiles, similarBirds } from "../src/lesson";
+import approved from "../../data/confusion-pairs.json";
+import draft from "../../data/confusion-pairs.draft.json";
+import { birds, inTiers } from "../src/dataset";
+import { FAMILY_NAMES, familyName } from "../src/families";
+import { CHOICES, CONFUSION_PAIRS, MAX_SIMILAR, partners, NO_DIFFERENCE, choices, differences, distance, lesson, sameTiles, similarBirds } from "../src/lesson";
 
 const get = (common: string) => birds.find((b) => b.common === common)!;
 const names = (list: { common: string }[]) => list.map((b) => b.common);
@@ -129,5 +132,48 @@ describe("choices", () => {
     expect(choices(b, birds, "a")).toEqual(choices(b, birds, "a"));
     const places = new Set(["a", "b", "c", "d", "e", "f", "g", "h"].map((seed) => choices(b, birds, seed).indexOf(b)));
     expect(places.size).toBeGreaterThan(1);
+  });
+});
+
+describe("confusion pairs", () => {
+  const pool = inTiers(birds, ["backyard", "regional"]);
+
+  it("put a bird's partners first, ahead of its nearest relatives, even from another family", () => {
+    const pairs = [
+      { a: "Downy Woodpecker", b: "Hairy Woodpecker" },
+      { a: "Hutton's Vireo", b: "Ruby-crowned Kinglet" },
+    ];
+    expect(names(similarBirds(get("Downy Woodpecker"), birds, []))).not.toContain("Hairy Woodpecker");
+    const downy = similarBirds(get("Downy Woodpecker"), birds, pairs);
+    expect(downy[0].common).toBe("Hairy Woodpecker");
+    expect(downy).toHaveLength(MAX_SIMILAR);
+    expect(new Set(downy).size).toBe(MAX_SIMILAR);
+    expect(names(similarBirds(get("Hairy Woodpecker"), birds, pairs))[0]).toBe("Downy Woodpecker");
+    expect(names(partners(get("Ruby-crowned Kinglet"), birds, pairs))).toEqual(["Hutton's Vireo"]);
+    expect(names(partners(get("Mallard"), birds, pairs))).toEqual([]);
+  });
+
+  it("the approved list and the draft name only daily birds, each pair once", () => {
+    expect(CONFUSION_PAIRS).toBe(approved.pairs);
+    for (const list of [approved.pairs, draft.pairs]) {
+      const keys = list.map((p: { a: string; b: string }) => [p.a, p.b].sort().join("|"));
+      expect(new Set(keys).size).toBe(keys.length);
+      for (const p of list as { a: string; b: string }[]) {
+        expect(p.a).not.toBe(p.b);
+        for (const name of [p.a, p.b]) expect(pool.some((b) => b.common === name), name).toBe(true);
+      }
+    }
+    expect(draft.status).toBe("draft");
+  });
+});
+
+describe("family names", () => {
+  it("every family in the game has an English name, and no two share one", () => {
+    const families = [...new Set(birds.map((b) => b.family))];
+    for (const f of families) expect(FAMILY_NAMES[f], f).toBeTruthy();
+    expect(Object.keys(FAMILY_NAMES).sort()).toEqual([...families].sort());
+    expect(new Set(Object.values(FAMILY_NAMES)).size).toBe(families.length);
+    expect(familyName("Anatidae")).toBe("Ducks, geese and swans");
+    expect(familyName("Unknownidae")).toBe("Unknownidae");
   });
 });

@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { dailyBird } from "../../core/src/index";
+import { MAX_GUESSES, dailyBird } from "../../core/src/index";
 import { birds, inTiers } from "../../core/src/dataset";
 import { Credits } from "./Credits";
 import { Game } from "./Game";
-import { Learning, due, loadLearning, miss, mixUp, saveLearning } from "./learning";
+import { Learning, closeCall, due, loadLearning, miss, mixUp, saveLearning } from "./learning";
 import { sameTiles } from "../../core/src/lesson";
 import { FinishedDay, ProgressView } from "./ProgressView";
 import { Review } from "./Review";
@@ -26,12 +26,16 @@ const answerOf = (date: string, day: Day) => day.answer ?? (day.result === "won"
 
 export const finishedDays = (progress: Progress): FinishedDay[] =>
   Object.entries(progress)
-    .flatMap(([date, day]) => (day.result ? [{ date, answer: answerOf(date, day), result: day.result }] : []))
+    .flatMap(([date, day]) => (day.result ? [{ date, answer: answerOf(date, day), result: day.result, guesses: day.guesses.length }] : []))
     .sort((a, b) => a.date.localeCompare(b.date));
 
-/** Every lost day's bird has a review card. Adds the ones that are missing, for games lost before review existed. */
+/** A day that sends its bird to review: lost, or won only on the last guess. */
+const toReview = (l: Learning, d: { answer: string; result: "won" | "lost"; guesses: number; date: string }): Learning =>
+  d.result === "lost" ? miss(l, d.answer, d.date) : d.guesses >= MAX_GUESSES ? closeCall(l, d.answer, d.date) : l;
+
+/** Adds the review cards that are missing, for games finished before review existed. A bird with a card is left alone. */
 export function backfill(l: Learning, days: FinishedDay[]): Learning {
-  return days.reduce((acc, d) => (d.result === "lost" && !acc.cards[d.answer] && byId.has(d.answer) ? miss(acc, d.answer, d.date) : acc), l);
+  return days.reduce((acc, d) => (!acc.cards[d.answer] && byId.has(d.answer) ? toReview(acc, d) : acc), l);
 }
 
 function useHash(): string {
@@ -73,13 +77,15 @@ export function App({ date = new Date().toISOString().slice(0, 10), store, loadP
     setProgress(next);
     save(kept, next);
     if (state === "playing") return;
-    // A lost bird goes to review. A guess that matched the answer on every tile is a pair the player could not tell apart.
-    let l = state === "lost" ? miss(learning, game.answer.id, date) : learning;
+    // A bird lost, or named only on the last guess, goes to review. A guess that matched the answer on every tile is a pair the player could not tell apart.
+    let l = toReview(learning, { answer: game.answer.id, result: state, guesses: game.guesses.length, date });
     for (const g of game.guesses) if (sameTiles(g, game.answer)) l = mixUp(l, g.id, game.answer.id, date);
     if (l !== learning) onLearning(l);
   };
   const dueCount = due(learning, date).length;
-  const lost = progress[date]?.result === "lost";
+  const today = progress[date];
+  const lost = today?.result === "lost";
+  const lastGuess = today?.result === "won" && today.guesses.length >= MAX_GUESSES;
   // Saved guesses that are no longer in the dataset are dropped.
   const initial = (progress[date]?.guesses ?? []).flatMap((id) => byId.get(id) ?? []);
 
@@ -121,6 +127,11 @@ export function App({ date = new Date().toISOString().slice(0, 10), store, loadP
             {lost && (
               <p className="note">
                 The {answer.common} is on your <a href={REVIEW}>review list</a> and comes back tomorrow.
+              </p>
+            )}
+            {lastGuess && (
+              <p className="note">
+                You named the {answer.common} on your last guess, so it is on your <a href={REVIEW}>review list</a> and comes back in 3 days.
               </p>
             )}
           </>

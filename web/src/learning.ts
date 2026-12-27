@@ -50,6 +50,16 @@ export function miss(l: Learning, birdId: string, day: string): Learning {
   return { ...l, cards: { ...l.cards, [birdId]: { box: 0, due: addDays(day, INTERVALS[0]), right: old?.right ?? 0, wrong: (old?.wrong ?? 0) + 1 } } };
 }
 
+/**
+ * A bird named only on the last guess was probably reached by elimination. It joins the queue one box along,
+ * since it was named. A bird already being reviewed is left as it is.
+ */
+export function closeCall(l: Learning, birdId: string, day: string): Learning {
+  const old = l.cards[birdId];
+  if (old && old.box < LEARNED) return l;
+  return { ...l, cards: { ...l.cards, [birdId]: { box: 1, due: addDays(day, INTERVALS[1]), right: old?.right ?? 0, wrong: old?.wrong ?? 0 } } };
+}
+
 /** Record the answer to a review question. Does nothing for a bird with no card. */
 export function review(l: Learning, birdId: string, correct: boolean, today: string): Learning {
   const card = l.cards[birdId];
